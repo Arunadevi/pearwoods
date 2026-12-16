@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dinner menu at Pearwoods, Kodaikanal: South Indian veg and non-veg dishes cooked to order.">
+    <title>Dinner menu | Pearwoods, Kodaikanal</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="https://fonts.googleapis.com/css?family=Anton" rel="stylesheet">
+    <%- include ("../partials/imports.ejs") %>
+</head>
+
+<body class="menu-page">
+    <%- include ("../partials/sidebar.ejs") %>
+
+    <header class="menu-header">
+        <a href="/" class="menu-brand">
+            <img src="/img/logo.png" alt="Pearwoods logo">
+            <span>Pearwoods</span>
+        </a>
+        <h1>Dinner menu</h1>
+        <p><%= menu.note %></p>
+        <ul class="menu-legend list-inline">
+            <li><span class="food-mark veg"></span> Vegetarian</li>
+            <li><span class="food-mark egg"></span> Egg</li>
+            <li><span class="food-mark non-veg"></span> Non-vegetarian</li>
+        </ul>
+    </header>
+
+    <main class="container menu-body">
+        <div class="menu-sections">
+            <% menu.sections.forEach(function (section) { %>
+            <section class="menu-section">
+                <h2><%= section.title %></h2>
+                <ul class="menu-items">
+                    <% section.items.forEach(function (item) { %>
+                    <li>
+                        <div class="menu-item-line">
+                            <span class="food-mark <%= item.type %>" title="<%= item.type %>"></span>
+                            <span class="menu-item-name"><%= item.name %></span>
+                            <span class="menu-item-dots"></span>
+                            <span class="menu-item-price">&#8377;<%= item.price %></span>
+                        </div>
+                        <% if (item.description) { %><p class="menu-item-desc"><%= item.description %></p><% } %>
+                    </li>
+                    <% }); %>
+                </ul>
+            </section>
+            <% }); %>
+        </div>
+        <p class="text-center menu-back"><a class="btn btn-primary btn-lg" href="/">Back to Pearwoods</a></p>
+    </main>
+
+    <%- include ("../partials/footer.ejs") %>
+
+    <script src="/js/jquery.min.js"></script>
+    <script src="/js/bootstrap.min.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+
+</html>

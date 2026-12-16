@@ -6,15 +6,17 @@ Live site: https://pearwoods-ws.onrender.com/
 
 ## What's on the site
 
-It is a single page with these sections:
+The home page has these sections:
 
 - **Header** with a "Book now" button that opens the AxisRooms booking engine
 - **Rooms and amenities**
-- **Gallery** of the house and grounds
+- **Gallery** of the rooms, house, views and dining, filterable by section
+- **Dinner** call-out linking to the dinner menu page
 - **Birds at Pearwoods**
 - **Map** (Google Maps embed)
-- **Cab fare** table from towns and airports near Kodaikanal
 - **Contact** details in the footer
+
+A separate **dinner menu** page lives at `/dinner-menu`.
 
 ## How it's built
 
@@ -23,15 +25,17 @@ It is a single page with these sections:
 - Bootstrap 3, jQuery and the slick carousel on the front end
 
 ```
-app.js              Express server, one route: GET /
-views/pages/        index.ejs (the page)
-views/partials/     header, services (rooms), portfolio (gallery), birds, cab, footer, ...
+app.js              Express server: GET /, GET /dinner-menu, gallery thumbnails at /thumbs/...
+lib/gallery.js      reads the gallery folders and makes thumbnails
+data/               dinner-menu.json (the dinner menu items and prices)
+views/pages/        index.ejs (home page), dinner-menu.ejs
+views/partials/     header, sidebar, services (rooms), portfolio (gallery), birds, footer, ...
 public/             static files served at the site root: img/, js/, stylesheets/, fonts
 ```
 
 ## Run it locally
 
-Needs Node.js 14 or newer.
+Needs Node.js 18.17 or newer.
 
 ```sh
 npm install
@@ -43,11 +47,23 @@ Then open http://localhost:3001 (or set `PORT` to use another port).
 ## Editing content
 
 - Room descriptions: `views/partials/services.ejs`
-- Gallery photos: `views/partials/portfolio.ejs`, images in `public/img/thumbnails/` and `public/img/resized-h-600/`
+- Gallery photos: see "Adding gallery photos" below
+- Dinner menu: edit `data/dinner-menu.json` (name, price in rupees, `type` is `veg`, `egg` or `non-veg`, optional `description`)
 - Birds: `views/partials/birds.ejs`
-- Cab fares: `views/partials/cab.ejs`
 - Booking link and hero text: `views/partials/header.ejs`
 - Contact details: `views/partials/footer.ejs`
+
+## Adding gallery photos
+
+Each folder in `public/img/gallery/` is one section of the gallery, and every photo in it is shown. No code changes are needed.
+
+- **Add photos to a section:** copy `.jpg`, `.png` or `.webp` files into its folder. They're shown in filename order (`01.jpg`, `02.jpg`, ...).
+- **Add a new section** (breakfast, campfire, parking, mists...): create a folder such as `07-breakfast`. The number sets the order and the rest becomes the title ("Breakfast"). Use dashes between words: `08-campfire-nights` shows as "Campfire nights".
+- **Remove a photo or section:** delete the file or folder.
+
+Keep photos to about 1600 pixels on the long side so the page stays quick; thumbnails are made automatically.
+
+The current photos (Dec 2026) are the property photos from the Pearwoods MakeMyTrip listing.
 
 ## Deployment
 
