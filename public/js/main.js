@@ -11,11 +11,12 @@ $(document).ready(function(){
             adaptiveHeight: true,
             respondTo: 'slider',
             slidesToScroll: 1,
-            slidesToShow: 3,
+            slidesToShow: 5,
             asNavFor: '.slider-for.birds',
             dots: true,
             centerMode: true,
-            focusOnSelect: true
+            focusOnSelect: true,
+            responsive: [{ breakpoint: 768, settings: { slidesToShow: 3 } }]
         });
 
     }
