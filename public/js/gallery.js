@@ -5,16 +5,41 @@
     var tiles = Array.prototype.slice.call(grid.querySelectorAll('.gallery-tile'));
     var filters = Array.prototype.slice.call(document.querySelectorAll('.gallery-filter'));
 
+    // On phones only the first few photos show until "Show all" is tapped
+    // (CSS hides .over-limit tiles on small screens only).
+    var PREVIEW_COUNT = 8;
+    var expanded = false;
+    var moreBox = document.querySelector('.gallery-more');
+    var moreBtn = moreBox && moreBox.querySelector('.gallery-more-btn');
+
+    function applyFilter(filter) {
+        var shown = 0;
+        tiles.forEach(function (tile) {
+            var show = filter === 'all' || tile.getAttribute('data-section') === filter;
+            tile.classList.toggle('hidden-tile', !show);
+            tile.classList.toggle('over-limit', show && !expanded && shown >= PREVIEW_COUNT);
+            if (show) shown++;
+        });
+        if (moreBox) {
+            moreBox.classList.toggle('needed', !expanded && shown > PREVIEW_COUNT);
+            moreBtn.textContent = 'Show all ' + shown + ' photos';
+        }
+    }
+    var currentFilter = 'all';
     filters.forEach(function (button) {
         button.addEventListener('click', function () {
-            var filter = button.getAttribute('data-filter');
+            currentFilter = button.getAttribute('data-filter');
             filters.forEach(function (b) { b.classList.toggle('active', b === button); });
-            tiles.forEach(function (tile) {
-                var show = filter === 'all' || tile.getAttribute('data-section') === filter;
-                tile.classList.toggle('hidden-tile', !show);
-            });
+            applyFilter(currentFilter);
         });
     });
+    if (moreBtn) {
+        moreBtn.addEventListener('click', function () {
+            expanded = true;
+            applyFilter(currentFilter);
+        });
+    }
+    applyFilter(currentFilter);
 
     var box = document.getElementById('lightbox');
     var img = box.querySelector('img');
