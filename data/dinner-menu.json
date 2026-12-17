@@ -1,0 +1,60 @@
+{
+  "note": "Dinner is cooked to order on request. Please let the front desk know what you would like.",
+  "sections": [
+    {
+      "title": "Starters",
+      "items": [
+        { "name": "Gobi 65", "price": 280, "type": "veg", "description": "Crisp fried cauliflower, Indo-Chinese style" },
+        { "name": "Chicken 65", "price": 380, "type": "non-veg", "description": "Spicy deep-fried chicken with curry leaves" },
+        { "name": "Chicken Varuval", "price": 380, "type": "non-veg", "description": "Chettinad-style dry-fried chicken" },
+        { "name": "Chicken Sukka", "price": 380, "type": "non-veg" }
+      ]
+    },
+    {
+      "title": "Rice & breads",
+      "items": [
+        { "name": "Plain Rice", "price": 160, "type": "veg" },
+        { "name": "Ghee Rice", "price": 250, "type": "veg" },
+        { "name": "Jeera Rice", "price": 250, "type": "veg" },
+        { "name": "Chappathi", "price": 25, "type": "veg" },
+        { "name": "Curd Rice", "price": 180, "type": "veg" }
+      ]
+    },
+    {
+      "title": "Vegetarian",
+      "items": [
+        { "name": "Dal Tadka", "price": 230, "type": "veg" },
+        { "name": "Mix Veg Kuruma", "price": 270, "type": "veg" },
+        { "name": "Paneer Butter Masala", "price": 350, "type": "veg" }
+      ]
+    },
+    {
+      "title": "Non-vegetarian",
+      "items": [
+        { "name": "Chicken Curry", "price": 350, "type": "non-veg" },
+        { "name": "Kaadai Curry (quail)", "price": 290, "type": "non-veg" },
+        { "name": "Egg Curry", "price": 270, "type": "egg" },
+        { "name": "Karuvaatu Kuzhambu", "price": 300, "type": "non-veg", "description": "Dry fish curry with sliced brinjal" }
+      ]
+    },
+    {
+      "title": "Eggs",
+      "items": [
+        { "name": "Boiled Egg", "price": 30, "type": "egg" },
+        { "name": "Omelette", "price": 80, "type": "egg" },
+        { "name": "Sunny Side Up", "price": 35, "type": "egg" },
+        { "name": "Egg Bhurji", "price": 170, "type": "egg", "description": "Four eggs scrambled with chopped onion" }
+      ]
+    },
+    {
+      "title": "Beverages",
+      "items": [
+        { "name": "Tea", "price": 60, "type": "veg" },
+        { "name": "Coffee", "price": 60, "type": "veg" },
+        { "name": "Masala Tea", "price": 70, "type": "veg" },
+        { "name": "Boost", "price": 70, "type": "veg" },
+        { "name": "Milk", "price": 50, "type": "veg" }
+      ]
+    }
+  ]
+}

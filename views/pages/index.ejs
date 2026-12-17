@@ -21,38 +21,20 @@
 
 <body>
 
-    <!-- Navigation -->
-    <a id="menu-toggle" class="btn btn-dark btn-lg toggle"><i class="fa fa-bars"></i></a>
-    <nav id="sidebar-wrapper">
-        <ul class="sidebar-nav">
-            <a id="menu-close" class="btn btn-light btn-lg pull-right toggle"><i class="fa fa-times"></i></a>
-            <li class="sidebar-brand">
-                <a href="#top"  onclick = '$("#menu-close").click();' >Home</a>
-            </li>
-            <li>
-                <a href="#rooms" onclick = '$("#menu-close").click();' >Rooms</a>
-            </li>
-            <li>
-                <a href="#portfolio" onclick = '$("#menu-close").click();' >Gallery</a>
-            </li>
-            <li>
-                <a href="#map" onclick = '$("#menu-close").click();' >Map</a>
-            </li>
-            <li>
-                <a href="#birds" onclick = '$("#menu-close").click();' >Birds at Pearwoods</a>
-            </li>
-            <li>
-                <a href="#cab" onclick = '$("#menu-close").click();' >Cab fare</a>
-            </li>
-            <li>
-                <a href="#contact" onclick = '$("#menu-close").click();' >Contact</a>
-            </li>
-        </ul>
-    </nav>
+    <%- include ("../partials/sidebar.ejs", { onHome: true }) %>
 
     <%- include ("../partials/header.ejs") %>
     <%- include ("../partials/services.ejs") %>
     <%- include ("../partials/portfolio.ejs") %>
+
+    <!-- Dinner -->
+    <section id="dinner" class="dinner-callout">
+        <div class="container text-center">
+            <h2 class="section-title">Dinner at Pearwoods</h2>
+            <p>Home-style South Indian dinners, cooked to order on request.</p>
+            <a class="btn btn-lg btn-primary" href="/dinner-menu">See the dinner menu</a>
+        </div>
+    </section>
     <%- include ("../partials/birds.ejs") %>
     
     <!-- Map -->
@@ -60,16 +42,13 @@
         <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3926.1045889175616!2d77.50401821434518!3d10.253148092677842!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3b0766f1f64912df%3A0x476e5a12a1c9bca4!2sPearwoods!5e0!3m2!1sen!2sin!4v1521645721965" width="100%" height="100%" frameborder="0" style="border:0" allowfullscreen></iframe>
     </section>
 
-    <%- include ("../partials/cab.ejs") %>
-
     <%- include ("../partials/footer.ejs") %>
 
-    Pear graphic by <a href="http://picol.org">Picol</a> from <a href="http://www.flaticon.com/">Flaticon</a> is licensed under <a href="http://creativecommons.org/licenses/by/3.0/" title="Creative Commons BY 3.0">CC BY 3.0</a>. Made with <a href="http://logomakr.com" title="Logo Maker">Logo Maker</a>
-    
     <script src="js/jquery.min.js"></script>
     <script src="js/bootstrap.min.js"></script>
     <script type="text/javascript" src="js/slick-1.8.0/slick/slick.min.js"></script>
     <script src="js/main.js"></script>
+    <script src="js/gallery.js"></script>
 </body>
 
 </html>

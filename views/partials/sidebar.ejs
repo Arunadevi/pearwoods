@@ -1,0 +1,15 @@
+<!-- Navigation -->
+<% const base = (typeof onHome !== 'undefined' && onHome) ? '' : '/'; %>
+<a id="menu-toggle" class="btn btn-dark btn-lg toggle" aria-label="Open menu"><i class="fa fa-bars"></i></a>
+<nav id="sidebar-wrapper">
+    <ul class="sidebar-nav">
+        <a id="menu-close" class="btn btn-light btn-lg pull-right toggle" aria-label="Close menu"><i class="fa fa-times"></i></a>
+        <li class="sidebar-brand"><a href="<%= base %>#top">Home</a></li>
+        <li><a href="<%= base %>#rooms">Rooms</a></li>
+        <li><a href="<%= base %>#gallery">Gallery</a></li>
+        <li><a href="/dinner-menu">Dinner menu</a></li>
+        <li><a href="<%= base %>#birds">Birds at Pearwoods</a></li>
+        <li><a href="<%= base %>#map">Map</a></li>
+        <li><a href="<%= base %>#contact">Contact</a></li>
+    </ul>
+</nav>
