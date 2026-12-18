@@ -12,6 +12,7 @@ app.use('/thumbs', thumbnailHandler());
 app.set('views', __dirname + '/views');
 app.set('view engine', 'ejs');
 app.get('/', (req, res) => res.render('pages/index', { gallery: loadGallery() }));
-app.get('/dinner-menu', (req, res) => res.render('pages/dinner-menu', { menu: dinnerMenu }));
+app.get('/menu', (req, res) => res.render('pages/dinner-menu', { menu: dinnerMenu }));
+app.get('/dinner-menu', (req, res) => res.redirect(301, '/menu'));
 
 app.listen(port, () => console.log(`Listening on port ${port}`))

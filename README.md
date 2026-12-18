@@ -11,12 +11,12 @@ The home page has these sections:
 - **Header** with a "Book now" button that opens the AxisRooms booking engine
 - **Rooms and amenities**
 - **Gallery** of the rooms, house, views and dining, filterable by section
-- **Dinner** call-out linking to the dinner menu page
+- **Dinner** call-out linking to the menu page
 - **Birds at Pearwoods**
 - **Map** (Google Maps embed)
 - **Contact** details in the footer
 
-A separate **dinner menu** page lives at `/dinner-menu`.
+A separate **menu** page (breakfast and dinner) lives at `/menu`; the old `/dinner-menu` address redirects there.
 
 ## How it's built
 
@@ -25,9 +25,9 @@ A separate **dinner menu** page lives at `/dinner-menu`.
 - Bootstrap 3, jQuery and the slick carousel on the front end
 
 ```
-app.js              Express server: GET /, GET /dinner-menu, gallery thumbnails at /thumbs/...
+app.js              Express server: GET /, GET /menu (/dinner-menu redirects), gallery thumbnails at /thumbs/...
 lib/gallery.js      reads the gallery folders and makes thumbnails
-data/               dinner-menu.json (the dinner menu items and prices)
+data/               dinner-menu.json (the menu items and prices)
 views/pages/        index.ejs (home page), dinner-menu.ejs
 views/partials/     header, sidebar, services (rooms), portfolio (gallery), birds, footer, ...
 public/             static files served at the site root: img/, js/, stylesheets/, fonts
@@ -48,7 +48,7 @@ Then open http://localhost:3001 (or set `PORT` to use another port).
 
 - Room descriptions: `views/partials/services.ejs`
 - Gallery photos: see "Adding gallery photos" below
-- Dinner menu: edit `data/dinner-menu.json` (name, price in rupees, `type` is `veg`, `egg` or `non-veg`, optional `description`)
+- Menu: edit `data/dinner-menu.json` (name, price in rupees, `type` is `veg`, `egg` or `non-veg`, optional `description`)
 - Birds: `views/partials/birds.ejs`
 - Booking link and hero text: `views/partials/header.ejs`
 - Contact details: `views/partials/footer.ejs`
