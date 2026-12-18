@@ -2,6 +2,13 @@
   "note": "Dinner is cooked to order on request. Please let the front desk know what you would like.",
   "sections": [
     {
+      "title": "Breakfast",
+      "items": [
+        { "name": "Idli", "price": 20, "type": "veg" },
+        { "name": "Dosa", "price": 35, "type": "veg" }
+      ]
+    },
+    {
       "title": "Starters",
       "items": [
         { "name": "Gobi 65", "price": 280, "type": "veg", "description": "Crisp fried cauliflower, Indo-Chinese style" },
