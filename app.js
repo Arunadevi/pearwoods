@@ -2,6 +2,7 @@ var express = require('express');
 const path = require('path');
 const { loadGallery, thumbnailHandler } = require('./lib/gallery');
 const { checkinRouter } = require('./lib/checkin');
+const { axisBookingsRouter } = require('./lib/axis-bookings');
 const dinnerMenu = require('./data/dinner-menu.json');
 
 var app = express();
@@ -21,5 +22,7 @@ app.get('/menu', (req, res) => res.render('pages/dinner-menu', { menu: dinnerMen
 app.get('/dinner-menu', (req, res) => res.redirect(301, '/menu'));
 // Secret staff page; see lib/checkin.js.
 app.use('/checkin/:key', checkinRouter());
+// Secret staff page that starts the Axis bookings task; see lib/axis-bookings.js.
+app.use('/bookings/:key', axisBookingsRouter());
 
 app.listen(port, () => console.log(`Listening on port ${port}`))

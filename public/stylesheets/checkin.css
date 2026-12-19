@@ -135,3 +135,8 @@
     .checkin-upload { flex-direction: column; }
     .checkin-upload .btn { width: 100%; }
 }
+
+/* Secret Axis bookings page (views/pages/axis-bookings.ejs) */
+.checkin-login .axis-remember { font-weight: 400; display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.checkin-login .axis-remember input { margin: 0; }
+.checkin-login .axis-last { margin: 14px 0 0; font-size: 13px; }

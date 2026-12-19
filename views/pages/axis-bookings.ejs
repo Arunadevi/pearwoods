@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Axis bookings | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <header class="checkin-header">
+        <img src="/img/logo.png" alt="" class="checkin-logo">
+        <div>
+            <h1>Axis bookings</h1>
+            <p>Enter new bookings in the room calendar</p>
+        </div>
+        <% if (view === 'run') { %>
+        <form method="post" action="<%= base %>/logout" class="checkin-signout">
+            <button type="submit" class="btn btn-link">Sign out</button>
+        </form>
+        <% } %>
+    </header>
+
+    <main class="checkin-list">
+        <% if (view === 'login') { %>
+        <form method="post" action="<%= base %>/login" class="checkin-card checkin-login">
+            <h2>Sign in</h2>
+            <p>Paste the API token of the "Enter Axis bookings in room calendar" task. It is kept only on this phone.</p>
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+            <label for="token">Task token</label>
+            <input id="token" name="token" type="password" class="form-control" autocomplete="current-password"
+                placeholder="sk-ant-oat01-…" required>
+            <label class="axis-remember"><input type="checkbox" name="remember" value="1" checked> Remember on this phone for 30 days</label>
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+        <% } else { %>
+        <form method="post" action="<%= base %>/run" class="checkin-card checkin-login axis-run">
+            <h2>Enter Axis bookings now</h2>
+            <p>Reads the unread mails in "Axis bookings", adds new bookings to the room calendar, removes cancellations and sends overbooking alerts. It also runs by itself at 8:47 AM and 6:47 PM.</p>
+            <% if (started) { %><div class="alert alert-success">Started. The bookings will be in the room calendar in a few minutes.</div><% } %>
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+            <label for="note">Note for this run (optional)</label>
+            <input id="note" name="note" type="text" class="form-control" maxlength="500"
+                placeholder="e.g. Agoda mail from this morning">
+            <button type="submit" class="btn btn-primary">Run now</button>
+            <% if (lastRun) { %>
+            <p class="axis-last">Last started from this page: <%= lastRun.at %><% if (lastRun.url) { %> · <a href="<%= lastRun.url %>" target="_blank" rel="noopener">see the run</a><% } %></p>
+            <% } %>
+        </form>
+        <script>
+            // Starting the task takes a few seconds; show that something is happening.
+            document.querySelector('.axis-run').addEventListener('submit', function (e) {
+                var button = e.target.querySelector('button');
+                button.disabled = true;
+                button.textContent = 'Starting…';
+            });
+        </script>
+        <% } %>
+    </main>
+</body>
+
+</html>
