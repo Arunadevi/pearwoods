@@ -20,7 +20,36 @@
             <h1>Today's check-ins</h1>
             <p><%= label %></p>
         </div>
+        <% if (view === 'bookings') { %>
+        <form method="post" action="<%= base %>/logout" class="checkin-signout">
+            <span><%= email %></span>
+            <button type="submit" class="btn btn-link">Sign out</button>
+        </form>
+        <% } %>
     </header>
+
+    <% if (view === 'login') { %>
+    <main class="checkin-list">
+        <form method="post" action="<%= base %>/login" class="checkin-card checkin-login">
+            <h2>Sign in with Mega</h2>
+            <p>Use the Mega account where check-in photos are saved.</p>
+            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" class="form-control" autocomplete="username" required value="<%= email %>">
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+            <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+    </main>
+    <script>
+        // Signing in to Mega takes a few seconds; show that something is happening.
+        document.querySelector('.checkin-login').addEventListener('submit', function (e) {
+            var button = e.target.querySelector('button');
+            button.disabled = true;
+            button.textContent = 'Signing in…';
+        });
+    </script>
+    <% } else { %>
 
     <main class="checkin-list" data-date="<%= date %>" data-upload-url="<%= base %>/upload">
         <% if (error) { %>
@@ -63,6 +92,7 @@
 
     <script src="/vendor/browser-image-compression/browser-image-compression.js"></script>
     <script src="/js/checkin.js"></script>
+    <% } %>
 </body>
 
 </html>

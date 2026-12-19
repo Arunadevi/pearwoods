@@ -67,7 +67,8 @@ The current photos (Dec 2026) are the property photos from the Pearwoods MakeMyT
 
 ## Check-in page (staff only)
 
-A hidden page at `/checkin/<CHECKIN_KEY>` lists today's check-ins from the
+A hidden page at `/checkin/<CHECKIN_KEY>` asks staff to sign in with the Mega
+email and password. Once signed in, it lists today's check-ins from the
 bookings Zoho Sheet (guest, booking source, room) with a photo uploader for
 each guest's ID. Photos are compressed in the browser (about 100 KB, 1600 px,
 photo details kept), saved to Mega under `<year>/<month>` (e.g. `2026/Dec`) and
@@ -80,12 +81,16 @@ time). A check-in is a filled cell that starts its stay; a cell merged across
 two room rows lists both rooms. The code is in `lib/checkin.js`,
 `lib/bookings.js` and `lib/mega.js`.
 
+The Mega password is only used to sign in and is never stored. The signed-in
+session stays in server memory until "Sign out", 12 hours without use, or a
+redeploy. After 5 wrong passwords from one address, sign-in pauses for 15
+minutes.
+
 It needs these environment variables on Render (Environment tab):
 
 | Variable | What it is |
 | --- | --- |
 | `CHECKIN_KEY` | The secret part of the page address. Use a long random string. Without it the page doesn't exist. |
-| `MEGA_EMAIL`, `MEGA_PASSWORD` | The Mega login used to save photos. |
 | `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN` | Read access to the bookings sheet in WorkDrive (see below). |
 | `BOOKINGS_FOLDER_ID` | Optional. WorkDrive folder holding the booking sheets, if it moves. |
 

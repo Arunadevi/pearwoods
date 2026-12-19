@@ -7,6 +7,7 @@ const dinnerMenu = require('./data/dinner-menu.json');
 var app = express();
 const port = process.env.PORT || 3001;
 app.set('port', (port));
+app.set('trust proxy', 1); // Render's proxy: lets the check-in page see https and the visitor's address
 app.use(express.static(path.join(__dirname, './public')));
 app.use('/thumbs', thumbnailHandler());
 // Browser-side photo compression for the check-in page.

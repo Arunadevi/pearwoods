@@ -114,6 +114,22 @@
     white-space: nowrap;
 }
 
+.checkin-signout {
+    margin-left: auto;
+    text-align: right;
+    font-size: 12px;
+    color: #6b706b;
+}
+.checkin-signout span { display: block; }
+.checkin-signout .btn { padding: 0; font-size: 13px; }
+
+.checkin-login h2 { font-size: 20px; margin: 0 0 4px; text-align: left; text-transform: none; letter-spacing: 0; }
+.checkin-login h2::after { display: none; }
+.checkin-login p { color: #6b706b; margin-bottom: 14px; }
+.checkin-login label { display: block; margin: 10px 0 4px; font-weight: 600; }
+.checkin-login .form-control { height: 42px; }
+.checkin-login .btn { width: 100%; margin-top: 18px; }
+
 @media (max-width: 480px) {
     .checkin-upload { flex-direction: column; }
     .checkin-upload .btn { width: 100%; }
