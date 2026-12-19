@@ -153,3 +153,20 @@
     .checkin-upload { flex-direction: column; }
     .checkin-upload .btn { width: 100%; }
 }
+
+/* Secret Axis bookings page (views/pages/axis-bookings.ejs) */
+.checkin-login .axis-last { margin: 14px 0 0; font-size: 13px; }
+.axis-result p { margin: 6px 0 0; }
+.axis-result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.axis-result-head strong { font-size: 17px; }
+.axis-ref { color: #6b706b; font-size: 13px; }
+.axis-stays { color: #6b706b; font-size: 13px; }
+.axis-note { font-size: 13px; color: #6b706b; }
+.axis-badge { padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.axis-ok { background: #e3f1d8; color: #2f6b1f; }
+.axis-warn { background: #fff1dc; color: #8a5300; }
+.axis-muted { background: #eee; color: #555; }
+.axis-bad { background: #fde2e1; color: #a12622; }
+.axis-bad-text { color: #a12622; }
+.axis-alert { margin: 10px 0; white-space: pre-wrap; font-size: 13px; background: #fff7f7; border-color: #f3c6c4; }
+.axis-apply { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
