@@ -129,9 +129,27 @@
 .checkin-login label { display: block; margin: 10px 0 4px; font-weight: 600; }
 .checkin-login .form-control { height: 42px; }
 .checkin-login .btn { width: 100%; margin-top: 18px; }
+.checkin-password { position: relative; }
+.checkin-password .form-control { padding-right: 64px; }
+.checkin-login .checkin-reveal {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 42px;
+    width: auto;
+    margin: 0;
+    padding: 0 14px;
+    border: 0;
+    background: none;
+    color: var(--pw-green-dark);
+    font-weight: 600;
+}
 .checkin-code-link { margin: 10px 0 0; font-size: 13px; }
 
 @media (max-width: 480px) {
+    .checkin-header { flex-wrap: wrap; }
+    .checkin-signout { order: -1; flex-basis: 100%; display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; }
+    .checkin-signout span { display: inline; }
     .checkin-upload { flex-direction: column; }
     .checkin-upload .btn { width: 100%; }
 }
