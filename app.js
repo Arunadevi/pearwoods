@@ -1,6 +1,7 @@
 var express = require('express');
 const path = require('path');
 const { loadGallery, thumbnailHandler } = require('./lib/gallery');
+const { checkinRouter } = require('./lib/checkin');
 const dinnerMenu = require('./data/dinner-menu.json');
 
 var app = express();
@@ -8,11 +9,16 @@ const port = process.env.PORT || 3001;
 app.set('port', (port));
 app.use(express.static(path.join(__dirname, './public')));
 app.use('/thumbs', thumbnailHandler());
+// Browser-side photo compression for the check-in page.
+app.use('/vendor/browser-image-compression', express.static(
+    path.join(__dirname, 'node_modules/browser-image-compression/dist')));
 // views is directory for all template files
 app.set('views', __dirname + '/views');
 app.set('view engine', 'ejs');
 app.get('/', (req, res) => res.render('pages/index', { gallery: loadGallery() }));
 app.get('/menu', (req, res) => res.render('pages/dinner-menu', { menu: dinnerMenu }));
 app.get('/dinner-menu', (req, res) => res.redirect(301, '/menu'));
+// Secret staff page; see lib/checkin.js.
+app.use('/checkin/:key', checkinRouter());
 
 app.listen(port, () => console.log(`Listening on port ${port}`))
