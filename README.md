@@ -71,8 +71,8 @@ A hidden page at `/checkin/<CHECKIN_KEY>` lists today's check-ins from the
 bookings Zoho Sheet (guest, booking source, room) with a photo uploader for
 each guest's ID. Photos are compressed in the browser (about 100 KB, 1600 px,
 photo details kept), saved to Mega under `<year>/<month>` (e.g. `2026/Dec`) and
-named `dd-mm-room-name` (e.g. `19-12-13-Kris.jpg`; a second photo becomes
-`19-12-13-Kris-2.jpg`). A thumbnail shows once the upload succeeds.
+named `day-room-name` (e.g. `19-room13-Kris.jpg`; a second photo becomes
+`19-room13-Kris-2.jpg`). A thumbnail shows once the upload succeeds.
 
 The page reads the sheet named `bookingYY-YY` for the current April-March year
 (`booking26-27`), the tab for this month (`dec26`) and today's column (India
