@@ -37,7 +37,10 @@
             <label for="email">Email</label>
             <input id="email" name="email" type="email" class="form-control" autocomplete="username" required value="<%= email %>">
             <label for="password">Password</label>
-            <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+            <div class="checkin-password">
+                <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+                <button type="button" class="checkin-reveal" aria-controls="password" aria-pressed="false">Show</button>
+            </div>
             <% if (showCode) { %>
             <label for="code">Two-step code</label>
             <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" class="form-control" autocomplete="one-time-code">
@@ -49,8 +52,17 @@
     </main>
     <script>
         // Signing in to Mega takes a few seconds; show that something is happening.
+        // Show / hide the password so staff can check what they typed.
+        document.querySelector('.checkin-reveal').addEventListener('click', function () {
+            var input = document.getElementById('password');
+            var showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            this.textContent = showing ? 'Show' : 'Hide';
+            this.setAttribute('aria-pressed', String(!showing));
+            input.focus();
+        });
         document.querySelector('.checkin-login').addEventListener('submit', function (e) {
-            var button = e.target.querySelector('button');
+            var button = e.target.querySelector('button[type=submit]');
             button.disabled = true;
             button.textContent = 'Signing in…';
         });
