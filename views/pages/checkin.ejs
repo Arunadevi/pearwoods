@@ -38,6 +38,12 @@
             <input id="email" name="email" type="email" class="form-control" autocomplete="username" required value="<%= email %>">
             <label for="password">Password</label>
             <input id="password" name="password" type="password" class="form-control" autocomplete="current-password" required>
+            <% if (showCode) { %>
+            <label for="code">Two-step code</label>
+            <input id="code" name="code" type="text" inputmode="numeric" pattern="[0-9 ]*" class="form-control" autocomplete="one-time-code">
+            <% } else { %>
+            <p class="checkin-code-link"><a href="#" onclick="this.parentNode.outerHTML='<label for=&quot;code&quot;>Two-step code</label><input id=&quot;code&quot; name=&quot;code&quot; type=&quot;text&quot; inputmode=&quot;numeric&quot; class=&quot;form-control&quot; autocomplete=&quot;one-time-code&quot;>'; return false;">I use two-step login</a></p>
+            <% } %>
             <button type="submit" class="btn btn-primary">Sign in</button>
         </form>
     </main>
