@@ -65,6 +65,51 @@ Keep photos to about 1600 pixels on the long side so the page stays quick; thumb
 
 The current photos (Dec 2026) are the property photos from the Pearwoods MakeMyTrip listing.
 
+## Check-in page (staff only)
+
+A hidden page at `/checkin/<CHECKIN_KEY>` asks staff to sign in with the Mega
+email and password. Once signed in, it lists today's check-ins from the
+bookings Zoho Sheet (guest, booking source, room) with a photo uploader for
+each guest's ID. Photos are compressed in the browser (about 100 KB, 1600 px,
+photo details kept), saved to Mega under `<year>/<month>` (e.g. `2026/Dec`) and
+named `day-room-name` (e.g. `19-room13-Kris.jpg`; a second photo becomes
+`19-room13-Kris-2.jpg`). A thumbnail shows once the upload succeeds.
+
+The page reads the sheet named `bookingYY-YY` for the current April-March year
+(`booking26-27`), the tab for this month (`dec26`) and today's column (India
+time). A check-in is a filled cell that starts its stay; a cell merged across
+two room rows lists both rooms. The code is in `lib/checkin.js`,
+`lib/bookings.js` and `lib/mega.js`.
+
+The Mega password is only used to sign in and is never stored. The signed-in
+session stays in server memory until "Sign out", 12 hours without use, or a
+redeploy. After 5 wrong passwords from one address, sign-in pauses for 15
+minutes.
+
+It needs these environment variables on Render (Environment tab):
+
+| Variable | What it is |
+| --- | --- |
+| `CHECKIN_KEY` | The secret part of the page address. Use a long random string. Without it the page doesn't exist. |
+| `ZOHO_CLIENT_ID`, `ZOHO_CLIENT_SECRET`, `ZOHO_REFRESH_TOKEN` | Read access to the bookings sheet in WorkDrive (see below). |
+| `BOOKINGS_FOLDER_ID` | Optional. WorkDrive folder holding the booking sheets, if it moves. |
+
+**Getting the Zoho keys (once):**
+
+1. Go to [api-console.zoho.com](https://api-console.zoho.com), signed in as admin@pearwoods.com, and choose **Add Client → Self Client → Create**.
+2. Copy the **Client ID** and **Client Secret** (Client Secret tab).
+3. On the **Generate Code** tab, enter the scope `WorkDrive.files.READ,ZohoFiles.files.READ`, pick 10 minutes, any description, and press **Create**. Copy the code.
+4. Within 10 minutes, swap the code for a refresh token (Terminal on Mac, or Command Prompt on Windows):
+
+   ```
+   curl -X POST "https://accounts.zoho.com/oauth/v2/token" -d grant_type=authorization_code -d client_id=CLIENT_ID -d client_secret=CLIENT_SECRET -d code=CODE
+   ```
+
+   Copy the `refresh_token` from the answer. It doesn't expire.
+
+To try the page locally without Zoho, download the sheet as .xlsx and set
+`BOOKINGS_XLSX_FILE=/path/to/booking26-27.xlsx`.
+
 ## Deployment
 
 The site runs as a web service on [Render](https://render.com):

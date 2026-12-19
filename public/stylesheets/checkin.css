@@ -1,0 +1,136 @@
+/* Secret check-in page (views/pages/checkin.ejs) */
+
+.checkin-page {
+    background: var(--pw-paper);
+    min-height: 100vh;
+}
+
+.checkin-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 24px 16px 8px;
+}
+.checkin-logo { width: 52px; height: auto; }
+.checkin-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+}
+.checkin-header p { margin: 2px 0 0; color: #6b706b; }
+
+.checkin-list {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 8px 16px 40px;
+}
+
+.checkin-empty {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    color: #6b706b;
+}
+
+.checkin-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.checkin-guest {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+}
+.checkin-guest h2 {
+    margin: 0;
+    font-size: 20px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.checkin-guest h2::after { display: none; }
+
+.checkin-room {
+    flex: none;
+    min-width: 64px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: var(--pw-green);
+    color: #fff;
+    text-align: center;
+    line-height: 1.1;
+}
+.checkin-room span { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+.checkin-room strong { font-size: 22px; }
+
+.checkin-source {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: #eef3e0;
+    color: var(--pw-green-dark);
+    font-size: 12px;
+}
+
+.checkin-upload {
+    display: flex;
+    gap: 10px;
+}
+.checkin-upload .form-control { flex: 1; min-width: 0; height: auto; padding: 8px; }
+.checkin-upload .btn { flex: none; }
+
+.checkin-status { margin: 8px 0 0; min-height: 1em; font-size: 13px; color: #6b706b; }
+.checkin-status:empty { display: none; }
+.checkin-status.error { color: #b3261e; }
+
+.checkin-thumbs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+.checkin-thumbs:empty { display: none; }
+.checkin-thumbs figure { margin: 0; width: 104px; }
+.checkin-thumbs img {
+    width: 104px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid #e3e3dc;
+}
+.checkin-thumbs figcaption {
+    font-size: 11px;
+    color: #6b706b;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.checkin-signout {
+    margin-left: auto;
+    text-align: right;
+    font-size: 12px;
+    color: #6b706b;
+}
+.checkin-signout span { display: block; }
+.checkin-signout .btn { padding: 0; font-size: 13px; }
+
+.checkin-login h2 { font-size: 20px; margin: 0 0 4px; text-align: left; text-transform: none; letter-spacing: 0; }
+.checkin-login h2::after { display: none; }
+.checkin-login p { color: #6b706b; margin-bottom: 14px; }
+.checkin-login label { display: block; margin: 10px 0 4px; font-weight: 600; }
+.checkin-login .form-control { height: 42px; }
+.checkin-login .btn { width: 100%; margin-top: 18px; }
+
+@media (max-width: 480px) {
+    .checkin-upload { flex-direction: column; }
+    .checkin-upload .btn { width: 100%; }
+}
