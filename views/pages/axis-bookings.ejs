@@ -13,6 +13,14 @@
     <link href="/stylesheets/checkin.css" rel="stylesheet">
 </head>
 
+<%
+const OUTCOMES = {
+    book: ['Add', 'axis-ok'], cancel: ['Remove', 'axis-warn'], already: ['Already there', 'axis-muted'],
+    nothing: ['Nothing to do', 'axis-muted'], skip: ['Skipped', 'axis-bad'], overbooking: ['Overbooking', 'axis-bad'],
+    'room-change': ['Room change needed', 'axis-bad'],
+};
+%>
+
 <body class="checkin-page">
     <header class="checkin-header">
         <img src="/img/logo.png" alt="" class="checkin-logo">
@@ -20,49 +28,81 @@
             <h1>Axis bookings</h1>
             <p>Enter new bookings in the room calendar</p>
         </div>
-        <% if (view === 'run') { %>
-        <form method="post" action="<%= base %>/logout" class="checkin-signout">
-            <button type="submit" class="btn btn-link">Sign out</button>
-        </form>
-        <% } %>
     </header>
 
     <main class="checkin-list">
-        <% if (view === 'login') { %>
-        <form method="post" action="<%= base %>/login" class="checkin-card checkin-login">
-            <h2>Sign in</h2>
-            <p>Paste the API token of the "Enter Axis bookings in room calendar" task. It is kept only on this phone.</p>
-            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
-            <label for="token">Task token</label>
-            <input id="token" name="token" type="password" class="form-control" autocomplete="current-password"
-                placeholder="sk-ant-oat01-…" required>
-            <label class="axis-remember"><input type="checkbox" name="remember" value="1" checked> Remember on this phone for 30 days</label>
-            <button type="submit" class="btn btn-primary">Sign in</button>
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+        <% if (notice) { %><div class="alert alert-warning"><%= notice %></div><% } %>
+
+        <% if (view === 'home') { %>
+        <form method="post" action="<%= base %>/check" class="checkin-card checkin-login axis-busy">
+            <h2>Check the Axis booking mails</h2>
+            <p>Reads the unread mails in "Axis bookings" and shows what will change in the room calendar. Nothing is written until you tap Apply.</p>
+            <button type="submit" class="btn btn-primary" data-busy="Checking mails…">Check mails</button>
+            <% if (lastRun) { %><p class="axis-last">Last applied: <a href="<%= base %>/report"><%= lastRun %></a></p><% } %>
+        </form>
+        <% } %>
+
+        <% if (view === 'plan' || view === 'report') {
+            const results = view === 'plan' ? plan.results : report.results;
+            const others = view === 'plan' ? plan.others : report.others;
+            const changes = view === 'plan' ? plan.groups.reduce((n, g) => n + g.steps.length, 0) : 0;
+        %>
+        <% if (view === 'report') { %>
+        <div class="alert alert-success">Done at <%= timeLabel(report.at) %>.</div>
+        <% if (report.unverified.length) { %><div class="alert alert-warning">Please check these in the calendar: <%= report.unverified.join('; ') %>.</div><% } %>
+        <% if (report.markError) { %><div class="alert alert-warning">The calendar was updated, but the mails could not be marked read (<%= report.markError %>).</div><% } %>
+        <% } %>
+
+        <% if (!results.length) { %>
+        <div class="checkin-empty">No unread booking mails in "Axis bookings".</div>
+        <% } %>
+
+        <% results.forEach(function (r) { const o = OUTCOMES[r.outcome] || ['?', 'axis-muted']; %>
+        <section class="checkin-card axis-result">
+            <div class="axis-result-head">
+                <span class="axis-badge <%= o[1] %>"><%= r.kind === 'cancellation' && r.outcome === 'cancel' ? 'Cancel' : o[0] %></span>
+                <strong><%= r.guest || '(no name)' %></strong>
+                <span class="axis-ref"><%= r.channel %> <%= r.reference %></span>
+            </div>
+            <% if (r.stays && r.stays.length) { %><p class="axis-stays"><%= r.kind === 'cancellation' ? 'Cancellation: ' : '' %><%= r.stays.join(' · ') %></p><% } %>
+            <p><%= r.summary %></p>
+            <% (r.notes || []).forEach(function (n) { %><p class="axis-note"><%= n %></p><% }); %>
+            <% if (r.failed) { %><p class="axis-note axis-bad-text">Not finished: <%= r.failed %>. The mail is left unread.</p><% } %>
+            <% if (r.alert) { %>
+            <pre class="axis-alert"><%= r.alert %></pre>
+            <a class="btn btn-default btn-sm" href="https://wa.me/?text=<%= encodeURIComponent(r.alert) %>" target="_blank" rel="noopener">Send to Pearwoods Team on WhatsApp</a>
+            <% } %>
+            <% if (!r.markRead && view === 'plan') { %><p class="axis-note">This mail stays unread, so it comes up again next time.</p><% } %>
+        </section>
+        <% }); %>
+
+        <% if (others.length) { %>
+        <p class="axis-note">Not booking mails (left alone): <%= others.map(function (o) { return o.subject; }).join('; ') %></p>
+        <% } %>
+
+        <% if (view === 'plan' && (changes || plan.toMarkRead.length)) { %>
+        <form method="post" action="<%= base %>/apply" class="axis-busy axis-apply">
+            <input type="hidden" name="plan" value="<%= plan.id %>">
+            <button type="submit" class="btn btn-primary btn-lg" data-busy="Updating the calendar…">Apply <%= changes %> change<%= changes === 1 ? '' : 's' %> to the calendar</button>
+            <a href="<%= base %>/" class="btn btn-link">Cancel</a>
         </form>
         <% } else { %>
-        <form method="post" action="<%= base %>/run" class="checkin-card checkin-login axis-run">
-            <h2>Enter Axis bookings now</h2>
-            <p>Reads the unread mails in "Axis bookings", adds new bookings to the room calendar, removes cancellations and sends overbooking alerts. It also runs by itself at 8:47 AM and 6:47 PM.</p>
-            <% if (started) { %><div class="alert alert-success">Started. The bookings will be in the room calendar in a few minutes.</div><% } %>
-            <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
-            <label for="note">Note for this run (optional)</label>
-            <input id="note" name="note" type="text" class="form-control" maxlength="500"
-                placeholder="e.g. Agoda mail from this morning">
-            <button type="submit" class="btn btn-primary">Run now</button>
-            <% if (lastRun) { %>
-            <p class="axis-last">Last started from this page: <%= lastRun.at %><% if (lastRun.url) { %> · <a href="<%= lastRun.url %>" target="_blank" rel="noopener">see the run</a><% } %></p>
-            <% } %>
-        </form>
-        <script>
-            // Starting the task takes a few seconds; show that something is happening.
-            document.querySelector('.axis-run').addEventListener('submit', function (e) {
-                var button = e.target.querySelector('button');
-                button.disabled = true;
-                button.textContent = 'Starting…';
-            });
-        </script>
+        <p><a href="<%= base %>/" class="btn btn-default">Back</a></p>
+        <% } %>
         <% } %>
     </main>
+
+    <script>
+        // Checking and applying take a while; show that something is happening.
+        document.querySelectorAll('.axis-busy').forEach(function (form) {
+            form.addEventListener('submit', function () {
+                var button = form.querySelector('button');
+                button.disabled = true;
+                button.textContent = button.getAttribute('data-busy');
+            });
+        });
+    </script>
 </body>
 
 </html>
