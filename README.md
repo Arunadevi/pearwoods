@@ -71,7 +71,8 @@ A hidden page at `/checkin/<CHECKIN_KEY>` asks staff to sign in with the Mega
 email and password. Once signed in, it lists today's check-ins from the
 bookings Zoho Sheet (guest, booking source, room) with a photo uploader for
 each guest's ID. Photos are compressed in the browser (about 100 KB, 1600 px,
-photo details kept), saved to Mega under `<year>/<month>` (e.g. `2026/Dec`) and
+photo details kept), saved to Mega in the shared `pearwoods IDs` folder under `<year>/<month>`
+(e.g. `pearwoods IDs/2026/Dec`; set `MEGA_IDS_FOLDER` to use another folder name) and
 named `day-room-name` (e.g. `19-room13-Kris.jpg`; a second photo becomes
 `19-room13-Kris-2.jpg`). A guest with several rooms shows once, with the rooms
 clubbed together: `19-room13-14-Kris.jpg`. A thumbnail shows once the upload succeeds.
