@@ -76,6 +76,8 @@
         <div class="checkin-empty">No check-ins in the bookings sheet today.</div>
         <% } %>
 
+        <% if (typeof megaReport !== 'undefined' && megaReport) { %><p class="checkin-mega-report"><%= megaReport %></p><% } %>
+
         <% checkins.forEach(function (c) { %>
         <section class="checkin-card" data-room="<%= c.roomKey %>" data-guest="<%= c.name %>">
             <div class="checkin-guest">
