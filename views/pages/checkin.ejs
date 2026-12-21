@@ -103,7 +103,7 @@
                 </figure>
                 <% }); %>
             </div>
-            <% if (c.uploadsError) { %><p class="checkin-status error">Couldn't check Mega for earlier uploads.</p><% } %>
+            <% if (c.uploadsError) { %><p class="checkin-status error"><%= c.uploadsError %></p><% } %>
         </section>
         <% }); %>
     </main>
