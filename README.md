@@ -82,10 +82,12 @@ time). A check-in is a filled cell that starts its stay; a cell merged across
 two room rows lists both rooms. The code is in `lib/checkin.js`,
 `lib/bookings.js` and `lib/mega.js`.
 
-The Mega password is only used to sign in and is never stored. The signed-in
-session stays in server memory until "Sign out", 12 hours without use, or a
-redeploy. After 5 wrong passwords from one address, sign-in pauses for 15
-minutes.
+The Mega password is only used to sign in and is never stored. Each phone
+then stays signed in for 30 days, also across website restarts: the Mega
+session (not the password) is kept in a cookie, encrypted with a key derived
+from `CHECKIN_KEY`. "Sign out" ends the session at Mega too. Changing
+`CHECKIN_KEY` signs everyone out. After 5 wrong passwords from one address,
+sign-in pauses for 15 minutes.
 
 It needs these environment variables on Render (Environment tab):
 
