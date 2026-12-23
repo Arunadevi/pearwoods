@@ -1,4 +1,7 @@
 $(document).ready(function(){
+    // The static pages are only rebuilt on a push, so keep the year current here.
+    $('.copyright-year').text(new Date().getFullYear());
+
     if ($.fn.slick) {
         $('.slider-for.birds').slick({
             slidesToShow: 1,
