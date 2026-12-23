@@ -36,21 +36,26 @@
 }
 
 .checkin-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
     background: #fff;
     border-radius: 14px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    padding: 16px;
-    margin-bottom: 16px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
 }
+.checkin-main { flex: 1; min-width: 0; }
 
 .checkin-guest {
     display: flex;
     align-items: center;
     gap: 14px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 .checkin-guest h2 {
     margin: 0;
+    text-align: left;
     font-size: 20px;
     letter-spacing: 0;
     text-transform: none;
@@ -91,28 +96,49 @@
 .checkin-status:empty { display: none; }
 .checkin-status.error { color: #b3261e; }
 
+/* Photos sit beside the guest and file picker, so each card stays short. */
 .checkin-thumbs {
+    flex: none;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 12px;
+    justify-content: flex-end;
+    gap: 8px;
+    max-width: 184px;
 }
 .checkin-thumbs:empty { display: none; }
-.checkin-thumbs figure { margin: 0; width: 104px; }
+.checkin-thumbs figure { position: relative; margin: 0; width: 88px; }
+.checkin-thumbs figure.removing { opacity: 0.4; }
 .checkin-thumbs img {
-    width: 104px;
-    height: 104px;
+    display: block;
+    width: 88px;
+    height: 88px;
     object-fit: cover;
     border-radius: 8px;
     border: 1px solid #e3e3dc;
 }
 .checkin-thumbs figcaption {
-    font-size: 11px;
+    font-size: 10px;
     color: #6b706b;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+.checkin-remove {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: 18px;
+    line-height: 24px;
+    text-align: center;
+}
+.checkin-remove:hover, .checkin-remove:focus { background: #b3261e; }
 
 .checkin-signout {
     margin-left: auto;
@@ -151,8 +177,16 @@
     .checkin-header { flex-wrap: wrap; }
     .checkin-signout { order: -1; flex-basis: 100%; display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; }
     .checkin-signout span { display: inline; }
-    .checkin-upload { flex-direction: column; }
-    .checkin-upload .btn { width: 100%; }
+    .checkin-card { gap: 10px; padding: 12px; }
+    .checkin-guest { gap: 10px; }
+    .checkin-guest h2 { font-size: 18px; }
+    .checkin-upload { flex-wrap: wrap; gap: 8px; }
+    .checkin-upload .form-control { flex-basis: 100%; }
+    .checkin-thumbs { max-width: 124px; gap: 6px; }
+    .checkin-thumbs figure, .checkin-thumbs img { width: 58px; }
+    .checkin-thumbs img { height: 58px; }
+    .checkin-thumbs figcaption { display: none; }
+    .checkin-remove { top: 2px; right: 2px; width: 22px; height: 22px; font-size: 16px; line-height: 22px; }
 }
 
 /* Secret Axis bookings page (views/pages/axis-bookings.ejs) */

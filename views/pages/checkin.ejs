@@ -69,7 +69,7 @@
     </script>
     <% } else { %>
 
-    <main class="checkin-list" data-date="<%= date %>" data-upload-url="<%= base %>/upload">
+    <main class="checkin-list" data-date="<%= date %>" data-upload-url="<%= base %>/upload" data-remove-url="<%= base %>/remove">
         <% if (error) { %>
         <div class="alert alert-danger">Couldn't read the bookings sheet: <%= error %></div>
         <% } else if (!checkins.length) { %>
@@ -80,32 +80,32 @@
 
         <% checkins.forEach(function (c) { %>
         <section class="checkin-card" data-room="<%= c.roomKey %>" data-guest="<%= c.name %>">
-            <div class="checkin-guest">
-                <div class="checkin-room">
-                    <span>Room<%= c.rooms.length > 1 ? 's' : '' %></span>
-                    <strong><%= c.rooms.join(', ') %></strong>
+            <div class="checkin-main">
+                <div class="checkin-guest">
+                    <div class="checkin-room">
+                        <span>Room<%= c.rooms.length > 1 ? 's' : '' %></span>
+                        <strong><%= c.rooms.join(', ') %></strong>
+                    </div>
+                    <div>
+                        <h2><%= c.name %></h2>
+                        <% if (c.source) { %><span class="checkin-source"><%= c.source %></span><% } %>
+                    </div>
                 </div>
-                <div>
-                    <h2><%= c.name %></h2>
-                    <% if (c.source) { %><span class="checkin-source"><%= c.source %></span><% } %>
-                </div>
+
+                <form class="checkin-upload">
+                    <input type="file" name="photo" accept="image/*" class="form-control" required>
+                    <button type="submit" class="btn btn-primary">Upload</button>
+                </form>
+                <p class="checkin-status" role="status"></p>
+                <% if (c.uploadsError) { %><p class="checkin-status error"><%= c.uploadsError %></p><% } %>
             </div>
 
-            <form class="checkin-upload">
-                <input type="file" name="photo" accept="image/*" class="form-control" required>
-                <button type="submit" class="btn btn-primary">Upload</button>
-            </form>
-            <p class="checkin-status" role="status"></p>
-
-            <div class="checkin-thumbs">
-                <% (c.uploads || []).forEach(function (u) { %>
-                <figure>
-                    <img src="<%= base %>/thumb/<%= encodeURIComponent(u.id) %>" alt="<%= u.name %>" loading="lazy">
+            <div class="checkin-thumbs"><% (c.uploads || []).forEach(function (u) { %>
+                <figure data-id="<%= u.id %>">
+                    <img src="<%= base %>/thumb/<%= encodeURIComponent(u.id) %>" alt="<%= u.name %>" title="<%= u.name %>" loading="lazy">
+                    <button type="button" class="checkin-remove" aria-label="Remove <%= u.name %>" title="Remove">&times;</button>
                     <figcaption><%= u.name %></figcaption>
-                </figure>
-                <% }); %>
-            </div>
-            <% if (c.uploadsError) { %><p class="checkin-status error"><%= c.uploadsError %></p><% } %>
+                </figure><% }); %></div>
         </section>
         <% }); %>
     </main>
