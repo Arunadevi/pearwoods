@@ -122,3 +122,19 @@ The site runs as a web service on [Render](https://render.com):
 - Start command: `npm start`
 
 Render redeploys when changes are pushed to the connected branch.
+
+### Guest pages on Cloudflare Pages
+
+The home page and menu don't need a server, so they can be hosted on Cloudflare
+Pages, where nothing goes to sleep. `npm run build:static` writes them to `dist/`
+with ready-made thumbnails. Cloudflare Pages settings:
+
+- Build command: `npm run build:static`
+- Build output directory: `dist`
+
+The staff pages (`/checkin/...` and `/bookings/...`) need the server and stay on
+Render. On Cloudflare, those addresses forward to
+`https://pearwoods-ws.onrender.com`, so keep the Render service running. If its
+address changes, set `STAFF_ORIGIN` in the Cloudflare Pages build variables.
+
+Both hosts redeploy when changes are pushed, so content edits work the same way.
