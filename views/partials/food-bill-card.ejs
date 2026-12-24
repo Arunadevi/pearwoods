@@ -48,18 +48,14 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
         <% } %>
     </div>
 
-    <% if (send) { %>
-    <div class="fb-send" data-text="<%= send.text %>" data-link="<%= send.link %>">
+    <% if (link) { %>
+    <div class="fb-ready" data-link="<%= link %>">
         <p><strong><%= card.prepared.gst ? 'GST bill' : 'Bill' %> ready: <%= rupees(card.prepared.total) %></strong>
-            <% if (card.books) { %><span class="fb-invoice">Invoice <%= card.books.number %></span><% } %>
-            <a href="<%= send.link %>" target="_blank" rel="noopener">View PDF</a></p>
-        <div class="fb-phone">
-            <input type="tel" class="form-control" value="<%= card.phone %>" placeholder="WhatsApp number" aria-label="WhatsApp number" autocomplete="off">
-            <button type="button" class="btn btn-default" data-do="contacts" hidden>Contacts</button>
-        </div>
+            <% if (card.books) { %><span class="fb-invoice">Invoice <%= card.books.number %></span><% } %></p>
         <div class="fb-actions">
-            <a class="btn btn-primary" data-do="send" href="#" target="_blank" rel="noopener">Send bill</a>
-            <button type="button" class="btn btn-default" data-do="share" hidden>Share PDF file</button>
+            <button type="button" class="btn btn-primary" data-do="share" hidden>Share PDF</button>
+            <a class="btn btn-default" href="<%= link %>" download="Pearwoods-food-bill.pdf">Download PDF</a>
+            <a class="btn btn-default" href="<%= link %>" target="_blank" rel="noopener">View PDF</a>
         </div>
     </div>
     <% } %>

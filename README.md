@@ -130,9 +130,9 @@ from the menu for each day of the stay. A guest with several rooms gets one bill
 - **Prepare bill / Prepare GST bill** makes the PDF: items under each date and
   the total. The GST number and rates are in `data/gst.json`; GST is added on
   top of menu prices.
-- **Send bill** opens WhatsApp at the guest's number with the total and a link
-  to the PDF (WhatsApp links can't carry a file). **Share PDF file**, on phones
-  that support it, sends the file itself, to a contact picked in WhatsApp.
+- **Share PDF** opens the phone's or computer's own share menu with the PDF
+  attached; pick WhatsApp and then the guest. It's hidden in browsers that can't
+  share files. **Download PDF** always works.
 - **Close bill** deletes the bill and its PDF from Mega (to the Rubbish Bin when
   Mega allows it). Until then a bill stays listed, even after the guest is gone
   from the sheet. A link already sent to the guest keeps working.
@@ -154,7 +154,7 @@ bank transfer.
   `WorkDrive.files.READ,ZohoFiles.files.READ,ZohoMail.accounts.READ,ZohoMail.messages.ALL,ZohoSheet.dataAPI.READ,ZohoSheet.dataAPI.UPDATE,ZohoBooks.settings.READ,ZohoBooks.contacts.READ,ZohoBooks.contacts.CREATE,ZohoBooks.invoices.READ,ZohoBooks.invoices.CREATE,ZohoBooks.invoices.UPDATE,ZohoBooks.invoices.DELETE,ZohoBooks.customerpayments.CREATE`
 - Zoho Books must have GST turned on, with a tax at the rate in `data/gst.json`.
 
-The guest's link (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
+The PDF's address (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
 without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
 `lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js` and `lib/books.js`.
 

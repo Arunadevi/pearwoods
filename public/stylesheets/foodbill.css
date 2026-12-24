@@ -23,10 +23,10 @@
 .fb-none { margin: 0 0 10px; color: #6b706b; }
 
 .fb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.fb-card .btn { min-height: 40px; }
+.fb-card .btn { display: inline-flex; align-items: center; min-height: 40px; }
+.fb-card [hidden] { display: none; } /* .btn would otherwise show hidden buttons */
 .fb-card .btn-default { border-radius: 999px; }
-.fb-card .btn-primary { line-height: 26px; }
-.fb-card.picking .fb-main, .fb-card.picking .fb-send, .fb-card.picking .fb-closing { display: none; }
+.fb-card.picking .fb-main, .fb-card.picking .fb-ready, .fb-card.picking .fb-closing { display: none; }
 
 .fb-picker { border-top: 1px solid #e7e9e0; padding-top: 12px; }
 .fb-picker label { display: block; font-weight: 600; }
@@ -66,11 +66,8 @@
     border-top: 1px solid #e7e9e0;
 }
 
-.fb-send { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f4f7ea; }
-.fb-send p { margin: 0 0 8px; }
-.fb-send p a { margin-left: 8px; text-decoration: underline; }
-.fb-phone { display: flex; gap: 8px; margin-bottom: 8px; }
-.fb-phone .form-control { flex: 1; min-width: 0; height: 42px; font-size: 16px; }
+.fb-ready { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f4f7ea; }
+.fb-ready p { margin: 0 0 8px; }
 .fb-closing { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
 .fb-closing select { width: auto; height: 40px; font-size: 16px; }
 .fb-close { padding-left: 0; }
