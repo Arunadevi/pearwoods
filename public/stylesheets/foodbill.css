@@ -26,7 +26,7 @@
 .fb-card .btn { min-height: 40px; }
 .fb-card .btn-default { border-radius: 999px; }
 .fb-card .btn-primary { line-height: 26px; }
-.fb-card.picking .fb-main, .fb-card.picking .fb-send, .fb-card.picking .fb-close { display: none; }
+.fb-card.picking .fb-main, .fb-card.picking .fb-send, .fb-card.picking .fb-closing { display: none; }
 
 .fb-picker { border-top: 1px solid #e7e9e0; padding-top: 12px; }
 .fb-picker label { display: block; font-weight: 600; }
@@ -71,7 +71,10 @@
 .fb-send p a { margin-left: 8px; text-decoration: underline; }
 .fb-phone { display: flex; gap: 8px; margin-bottom: 8px; }
 .fb-phone .form-control { flex: 1; min-width: 0; height: 42px; font-size: 16px; }
+.fb-closing { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.fb-closing select { width: auto; height: 40px; font-size: 16px; }
 .fb-close { padding-left: 0; }
+.fb-invoice { margin-left: 8px; color: #6b706b; }
 
 @media (min-width: 640px) {
     .fb-menu { columns: 2; column-gap: 24px; }

@@ -51,6 +51,7 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
     <% if (send) { %>
     <div class="fb-send" data-text="<%= send.text %>" data-link="<%= send.link %>">
         <p><strong><%= card.prepared.gst ? 'GST bill' : 'Bill' %> ready: <%= rupees(card.prepared.total) %></strong>
+            <% if (card.books) { %><span class="fb-invoice">Invoice <%= card.books.number %></span><% } %>
             <a href="<%= send.link %>" target="_blank" rel="noopener">View PDF</a></p>
         <div class="fb-phone">
             <input type="tel" class="form-control" value="<%= card.phone %>" placeholder="WhatsApp number" aria-label="WhatsApp number" autocomplete="off">
@@ -62,6 +63,18 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
         </div>
     </div>
     <% } %>
-    <% if (card.lines.length) { %><button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button><% } %>
+    <% if (card.lines.length) { %>
+    <div class="fb-closing">
+        <% if (card.books) { %>
+        <select class="form-control" aria-label="How the guest paid" data-invoice="<%= card.books.number %>">
+            <option value="">Paid by…</option>
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+        </select>
+        <% } %>
+        <button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button>
+    </div>
+    <% } %>
     <p class="checkin-status" role="status"></p>
 </section>
