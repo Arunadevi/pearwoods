@@ -1,0 +1,82 @@
+/* Secret food bill page (views/pages/foodbill.ejs); builds on checkin.css. */
+
+.fb-card { display: block; }
+.fb-busy { opacity: 0.65; }
+.fb-who { flex: 1; min-width: 0; }
+.fb-who h2 { overflow-wrap: anywhere; }
+.fb-who p { margin: 2px 0 0; font-size: 13px; color: #6b706b; }
+.fb-who .axis-badge { display: inline-block; margin-left: 4px; }
+.fb-total { flex: none; font-size: 20px; }
+
+.fb-day { width: 100%; margin-bottom: 10px; font-size: 14px; }
+.fb-day caption {
+    padding: 4px 0;
+    border-bottom: 1px solid #e7e9e0;
+    color: var(--pw-green-dark);
+    font-weight: 700;
+    text-align: left;
+}
+.fb-day caption span { float: right; }
+.fb-day td { padding: 4px 0; }
+.fb-day td:nth-child(2) { padding: 4px 10px; color: #6b706b; text-align: right; white-space: nowrap; }
+.fb-day td:last-child { width: 72px; text-align: right; white-space: nowrap; }
+.fb-none { margin: 0 0 10px; color: #6b706b; }
+
+.fb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-card .btn { min-height: 40px; }
+.fb-card .btn-default { border-radius: 999px; }
+.fb-card .btn-primary { line-height: 26px; }
+.fb-card.picking .fb-main, .fb-card.picking .fb-send, .fb-card.picking .fb-close { display: none; }
+
+.fb-picker { border-top: 1px solid #e7e9e0; padding-top: 12px; }
+.fb-picker label { display: block; font-weight: 600; }
+.fb-picker select { margin-top: 4px; font-size: 16px; }
+.fb-menu fieldset { margin-top: 14px; }
+.fb-menu legend {
+    margin: 0;
+    padding-bottom: 4px;
+    border-color: #e7e9e0;
+    color: var(--pw-green-dark);
+    font-size: 14px;
+    font-weight: 700;
+}
+.fb-pick { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; }
+.fb-pick.chosen { background: #eef3e0; }
+.fb-pick-name { flex: 1; min-width: 0; }
+.fb-pick-name small { color: #6b706b; white-space: nowrap; }
+.fb-pick output { width: 28px; padding: 0; text-align: center; font-weight: 700; }
+.fb-step {
+    width: 40px;
+    height: 40px;
+    border: 1px solid #cfd4c4;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 20px;
+    line-height: 1;
+}
+.fb-step:disabled { opacity: 0.35; }
+.fb-save {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 0;
+    background: #fff;
+    border-top: 1px solid #e7e9e0;
+}
+
+.fb-send { margin-top: 12px; padding: 12px; border-radius: 10px; background: #f4f7ea; }
+.fb-send p { margin: 0 0 8px; }
+.fb-send p a { margin-left: 8px; text-decoration: underline; }
+.fb-phone { display: flex; gap: 8px; margin-bottom: 8px; }
+.fb-phone .form-control { flex: 1; min-width: 0; height: 42px; font-size: 16px; }
+.fb-close { padding-left: 0; }
+
+@media (min-width: 640px) {
+    .fb-menu { columns: 2; column-gap: 24px; }
+    .fb-menu fieldset { break-inside: avoid; }
+}
+
+/* refresh.css clips the main site's side menu this way, but it stops the Save bar from sticking. */
+html, body { overflow-x: visible; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Food bills | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+    <link href="/stylesheets/foodbill.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <header class="checkin-header">
+        <img src="/img/logo.png" alt="" class="checkin-logo">
+        <div>
+            <h1>Food bills</h1>
+            <p><%= label %></p>
+        </div>
+        <% if (view === 'bills') { %>
+        <form method="post" action="<%= base %>/logout" class="checkin-signout">
+            <span><%= email %></span>
+            <button type="submit" class="btn btn-link">Sign out</button>
+        </form>
+        <% } %>
+    </header>
+
+    <% if (view === 'login') { %>
+    <%- include('../partials/staff-login', { purpose: 'food bills' }) %>
+    <% } else { %>
+
+    <main class="checkin-list fb-list" data-base="<%= base %>">
+        <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+        <% } else { %>
+        <% if (sheetError) { %><div class="alert alert-danger">Couldn't read the bookings sheet, so only bills already started are shown: <%= sheetError %></div><% } %>
+        <% if (unreadable.length) { %><div class="alert alert-warning">Couldn't open in Mega: <%= unreadable.join(', ') %>.</div><% } %>
+        <% if (!cards.length && !sheetError) { %><div class="checkin-empty">No occupied rooms in the bookings sheet today.</div><% } %>
+        <% if (where) { %><p class="checkin-mega-report">Mega: <%= where %></p><% } %>
+        <% cards.forEach(function (data) { %><%- include('../partials/food-bill-card', data) %><% }); %>
+        <% } %>
+    </main>
+
+    <%# The menu, copied into a card when staff tap "Add items". %>
+    <template id="fb-menu">
+        <% menu.sections.forEach(function (section) { %>
+        <fieldset>
+            <legend><%= section.title %></legend>
+            <% section.items.forEach(function (item) { %>
+            <div class="fb-pick" data-name="<%= item.name %>" data-price="<%= item.price %>">
+                <span class="fb-pick-name"><%= item.name %> <small>₹<%= item.price %></small></span>
+                <button type="button" class="fb-step" data-step="-1" aria-label="One less <%= item.name %>">&minus;</button>
+                <output>0</output>
+                <button type="button" class="fb-step" data-step="1" aria-label="One more <%= item.name %>">+</button>
+            </div>
+            <% }); %>
+        </fieldset>
+        <% }); %>
+    </template>
+    <script src="/js/foodbill.js"></script>
+    <% } %>
+</body>
+
+</html>
