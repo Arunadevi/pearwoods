@@ -1,0 +1,75 @@
+<%
+const short = { day: 'numeric', month: 'short' };
+const total = billTotals(card.lines, null).items;
+const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
+%>
+<section class="checkin-card fb-card" data-bill="<%= card.id %>" data-lines="<%= JSON.stringify(card.lines) %>">
+    <div class="checkin-guest">
+        <div class="checkin-room">
+            <span>Room<%= card.rooms.length > 1 ? 's' : '' %></span>
+            <strong><%= card.rooms.join(', ') %></strong>
+        </div>
+        <div class="fb-who">
+            <h2><%= card.name %></h2>
+            <p><%= dateText(card.from, short) %> – <%= dateText(card.checkOut, short) %>
+                <% if (STATUS[card.status]) { %><span class="axis-badge axis-warn"><%= STATUS[card.status] %></span><% } %>
+                <% if (card.closed) { %><span class="axis-badge axis-muted">Closed</span><% } %></p>
+        </div>
+        <strong class="fb-total"><%= rupees(total) %></strong>
+    </div>
+
+    <% byDate(card.lines).forEach(function (day) { %>
+    <table class="fb-day">
+        <caption><%= dateText(day.date, { weekday: 'short', day: 'numeric', month: 'short' }) %><span><%= rupees(day.total) %></span></caption>
+        <% day.lines.forEach(function (line) { %>
+        <tr><td><%= line.name %></td><td><%= line.qty %> × <%= rupees(line.price) %></td><td><%= rupees(line.qty * line.price) %></td></tr>
+        <% }); %>
+    </table>
+    <% }); %>
+    <% if (!card.lines.length) { %><p class="fb-none">No food items yet.</p><% } %>
+
+    <% if (card.closed) { %>
+    <div class="fb-actions">
+        <% if (send) { %><a class="btn btn-default" href="<%= send.link %>" target="_blank" rel="noopener">View PDF</a><% } %>
+        <button type="button" class="btn btn-default" data-do="reopen">Reopen bill</button>
+    </div>
+    <% } else { %>
+    <form class="fb-picker" hidden>
+        <label>Day
+            <select class="form-control"><% days.forEach(function (day, i) { %>
+                <option value="<%= day %>"<%= i === days.length - 1 ? ' selected' : '' %>><%= day === today ? 'Today, ' : '' %><%= dateText(day, { weekday: 'short', day: 'numeric', month: 'short' }) %></option><% }); %>
+            </select>
+        </label>
+        <div class="fb-menu"></div>
+        <div class="fb-save">
+            <button type="button" class="btn btn-default" data-do="cancel">Cancel</button>
+            <button type="submit" class="btn btn-primary" disabled>Save items</button>
+        </div>
+    </form>
+
+    <div class="fb-actions fb-main">
+        <button type="button" class="btn btn-default" data-do="pick"><%= card.lines.length ? 'Add or change items' : 'Add items' %></button>
+        <% if (card.lines.length) { %>
+        <button type="button" class="btn btn-default" data-do="prepare">Prepare bill</button>
+        <button type="button" class="btn btn-default" data-do="prepare-gst">Prepare GST bill</button>
+        <% } %>
+    </div>
+
+    <% if (send) { %>
+    <div class="fb-send" data-text="<%= send.text %>" data-link="<%= send.link %>">
+        <p><strong><%= card.prepared.gst ? 'GST bill' : 'Bill' %> ready: <%= rupees(card.prepared.total) %></strong>
+            <a href="<%= send.link %>" target="_blank" rel="noopener">View PDF</a></p>
+        <div class="fb-phone">
+            <input type="tel" class="form-control" value="<%= card.phone %>" placeholder="WhatsApp number" aria-label="WhatsApp number" autocomplete="off">
+            <button type="button" class="btn btn-default" data-do="contacts" hidden>Contacts</button>
+        </div>
+        <div class="fb-actions">
+            <a class="btn btn-primary" data-do="send" href="#" target="_blank" rel="noopener">Send bill</a>
+            <button type="button" class="btn btn-default" data-do="share" hidden>Share PDF file</button>
+        </div>
+    </div>
+    <% } %>
+    <% if (card.lines.length) { %><button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button><% } %>
+    <% } %>
+    <p class="checkin-status" role="status"></p>
+</section>

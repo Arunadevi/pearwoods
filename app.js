@@ -3,6 +3,7 @@ const path = require('path');
 const { loadGallery, thumbnailHandler } = require('./lib/gallery');
 const { checkinRouter } = require('./lib/checkin');
 const { axisBookingsRouter } = require('./lib/axis-bookings');
+const { foodbillRouter, guestBill } = require('./lib/foodbill');
 const dinnerMenu = require('./data/dinner-menu.json');
 
 var app = express();
@@ -24,5 +25,8 @@ app.get('/dinner-menu', (req, res) => res.redirect(301, '/menu'));
 app.use('/checkin/:key', checkinRouter());
 // Secret staff page that starts the Axis bookings task; see lib/axis-bookings.js.
 app.use('/bookings/:key', axisBookingsRouter());
+// Secret staff page for guests' food bills, and the bill link guests get; see lib/foodbill.js.
+app.use('/foodbill/:key', foodbillRouter());
+app.get('/bill/:token.pdf', guestBill);
 
 app.listen(port, () => console.log(`Listening on port ${port}`))

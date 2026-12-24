@@ -114,6 +114,32 @@ It needs these environment variables on Render (Environment tab):
 To try the page locally without Zoho, download the sheet as .xlsx and set
 `BOOKINGS_XLSX_FILE=/path/to/booking26-27.xlsx`.
 
+## Food bill page (staff only)
+
+A hidden page at `/foodbill/<CHECKIN_KEY>`, with the same Mega sign-in as the
+check-in page (signing in on either covers both). It lists every occupied room
+from the bookings sheet, plus guests checking out today, and staff add items
+from the menu for each day of the stay. A guest with several rooms gets one bill.
+
+- **Where bills are kept:** the `foodbill` folder in Mega, own or shared (set
+  `MEGA_BILLS_FOLDER` for another name). If there is none, it's made inside
+  `pearwoods IDs`, so everyone who can see the check-in photos shares the same
+  bills. Each bill is `checkin date-room-name.json` with its latest PDF beside it.
+- **Prices** come from `data/dinner-menu.json` and are fixed on the bill when
+  the item is added.
+- **Prepare bill / Prepare GST bill** makes the PDF: items under each date and
+  the total. The GST number and rates are in `data/gst.json`; GST is added on
+  top of menu prices.
+- **Send bill** opens WhatsApp at the guest's number with the total and a link
+  to the PDF (WhatsApp links can't carry a file). **Share PDF file**, on phones
+  that support it, sends the file itself, to a contact picked in WhatsApp.
+- **Close bill** hides it from the list once the guest has left. An open bill
+  stays listed even after the guest is gone from the sheet.
+
+The guest's link (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
+without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
+`lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js` and `lib/bill-link.js`.
+
 ## Deployment
 
 The site runs as a web service on [Render](https://render.com):
@@ -132,7 +158,7 @@ with ready-made thumbnails. Cloudflare Pages settings:
 - Build command: `npm run build:static`
 - Build output directory: `dist`
 
-The staff pages (`/checkin/...` and `/bookings/...`) need the server and stay on
+The staff pages (`/checkin/...`, `/bookings/...` and `/foodbill/...`) need the server and stay on
 Render. On Cloudflare, those addresses forward to
 `https://pearwoods-ws.onrender.com`, so keep the Render service running. If its
 address changes, set `STAFF_ORIGIN` in the Cloudflare Pages build variables.
