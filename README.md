@@ -133,8 +133,9 @@ from the menu for each day of the stay. A guest with several rooms gets one bill
 - **Send bill** opens WhatsApp at the guest's number with the total and a link
   to the PDF (WhatsApp links can't carry a file). **Share PDF file**, on phones
   that support it, sends the file itself, to a contact picked in WhatsApp.
-- **Close bill** hides it from the list once the guest has left. An open bill
-  stays listed even after the guest is gone from the sheet.
+- **Close bill** deletes the bill and its PDF from Mega (to the Rubbish Bin when
+  Mega allows it). Until then a bill stays listed, even after the guest is gone
+  from the sheet. A link already sent to the guest keeps working.
 
 The guest's link (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
 without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
