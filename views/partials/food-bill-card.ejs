@@ -12,8 +12,7 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
         <div class="fb-who">
             <h2><%= card.name %></h2>
             <p><%= dateText(card.from, short) %> – <%= dateText(card.checkOut, short) %>
-                <% if (STATUS[card.status]) { %><span class="axis-badge axis-warn"><%= STATUS[card.status] %></span><% } %>
-                <% if (card.closed) { %><span class="axis-badge axis-muted">Closed</span><% } %></p>
+                <% if (STATUS[card.status]) { %><span class="axis-badge axis-warn"><%= STATUS[card.status] %></span><% } %></p>
         </div>
         <strong class="fb-total"><%= rupees(total) %></strong>
     </div>
@@ -28,12 +27,6 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
     <% }); %>
     <% if (!card.lines.length) { %><p class="fb-none">No food items yet.</p><% } %>
 
-    <% if (card.closed) { %>
-    <div class="fb-actions">
-        <% if (send) { %><a class="btn btn-default" href="<%= send.link %>" target="_blank" rel="noopener">View PDF</a><% } %>
-        <button type="button" class="btn btn-default" data-do="reopen">Reopen bill</button>
-    </div>
-    <% } else { %>
     <form class="fb-picker" hidden>
         <label>Day
             <select class="form-control"><% days.forEach(function (day, i) { %>
@@ -70,6 +63,5 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
     </div>
     <% } %>
     <% if (card.lines.length) { %><button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button><% } %>
-    <% } %>
     <p class="checkin-status" role="status"></p>
 </section>

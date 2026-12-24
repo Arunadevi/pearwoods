@@ -58,6 +58,7 @@
         setBusy(card, true);
         setStatus(card, busyText);
         return request(card, action, data).then(function (body) {
+            if (!body.html) return card.remove(); // closed, and the guest has left
             var holder = document.createElement('div');
             holder.innerHTML = body.html;
             var fresh = holder.firstElementChild;
@@ -232,9 +233,8 @@
         case 'send': return send(card, event);
         case 'share': return sharePdf(card);
         case 'close':
-            if (window.confirm('Close this bill? It stays saved in Mega.')) save(card, 'close', {}, 'Closing…', 'Bill closed.');
+            if (window.confirm('Close this bill and delete it from Mega?')) save(card, 'close', {}, 'Closing…', 'Bill closed and deleted from Mega.');
             return;
-        case 'reopen': return save(card, 'reopen', {}, 'Reopening…', '');
         }
     });
 

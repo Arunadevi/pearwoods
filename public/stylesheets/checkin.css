@@ -45,6 +45,8 @@
     padding: 14px 16px;
     margin-bottom: 12px;
 }
+/* Only guest cards sit side by side with their photos; these stack. */
+.checkin-card.checkin-login, .checkin-card.axis-result { display: block; }
 .checkin-main { flex: 1; min-width: 0; }
 
 .checkin-guest {
