@@ -1,10 +1,8 @@
-// Food bill page: pick menu items for a day, prepare the PDF, and open
-// WhatsApp at the guest's number. Every save answers with the card redrawn.
+// Food bill page: pick menu items for a day, prepare the PDF, and share it. Every save answers with the card redrawn.
 (function () {
     var list = document.querySelector('.fb-list');
     if (!list) return;
     var menu = document.getElementById('fb-menu');
-    var canPickContact = 'contacts' in navigator && 'ContactsManager' in window;
     var canShareFiles = !!navigator.canShare && navigator.canShare({
         files: [new File([''], 'bill.pdf', { type: 'application/pdf' })]
     });
@@ -17,11 +15,9 @@
 
     function rupees(n) { return '₹' + n.toLocaleString('en-IN'); }
 
-    // Shows the buttons this phone supports.
+    // Not every browser can share files; Download is always there.
     function setUp(card) {
-        var contacts = card.querySelector('[data-do=contacts]');
         var share = card.querySelector('[data-do=share]');
-        if (contacts) contacts.hidden = !canPickContact;
         if (share) share.hidden = !canShareFiles;
     }
 
@@ -149,49 +145,10 @@
         setStatus(card, '');
     }
 
-    // ---- Sending ----
-
-    // Digits for wa.me; a plain 10-digit number is taken as Indian.
-    function whatsappNumber(text) {
-        var plus = /^\s*(\+|00)/.test(text);
-        var digits = text.replace(/\D/g, '');
-        if (plus) digits = digits.replace(/^00/, '');
-        else {
-            digits = digits.replace(/^0+/, '');
-            if (digits.length === 10) digits = '91' + digits;
-        }
-        return digits.length >= (plus ? 8 : 11) && digits.length <= 15 ? digits : null;
-    }
-
-    function send(card, event) {
-        var input = card.querySelector('.fb-phone input');
-        var number = whatsappNumber(input.value);
-        if (!number) {
-            event.preventDefault();
-            input.focus();
-            return setStatus(card, 'Enter the guest\'s WhatsApp number (with country code if it isn\'t Indian).', true);
-        }
-        // The link opens WhatsApp itself, so phones don't block it as a pop-up.
-        event.target.href = 'https://wa.me/' + number + '?text='
-            + encodeURIComponent(card.querySelector('.fb-send').dataset.text);
-        setStatus(card, 'Press Send in WhatsApp to send the bill.');
-        if (input.defaultValue !== '+' + number) {
-            request(card, 'phone', { phone: '+' + number }).then(function () {
-                input.value = input.defaultValue = '+' + number;
-            }, function () { /* only means the number isn't remembered */ });
-        }
-    }
-
-    function pickContact(card) {
-        navigator.contacts.select(['name', 'tel']).then(function (people) {
-            var tel = people[0] && people[0].tel && people[0].tel[0];
-            if (tel) card.querySelector('.fb-phone input').value = tel;
-            else if (people.length) setStatus(card, 'That contact has no phone number.', true);
-        }).catch(function () { setStatus(card, 'Couldn\'t open your contacts. Type the number instead.', true); });
-    }
+    // ---- Sharing and closing ----
 
     function sharePdf(card) {
-        var box = card.querySelector('.fb-send');
+        var box = card.querySelector('.fb-ready');
         setStatus(card, 'Getting the PDF…');
         var ready = box.pdf ? Promise.resolve(box.pdf) : fetch(box.dataset.link).then(function (res) {
             if (!res.ok) throw new Error('Couldn\'t get the PDF. Please try again.');
@@ -204,7 +161,7 @@
             return navigator.share({ files: [file] });
         }).then(function () { setStatus(card, ''); }).catch(function (err) {
             if (err.name === 'AbortError') return setStatus(card, '');
-            setStatus(card, err.name === 'NotAllowedError' ? 'The PDF is ready. Tap "Share PDF file" once more.' : err.message, true);
+            setStatus(card, err.name === 'NotAllowedError' ? 'The PDF is ready. Tap "Share PDF" once more.' : err.message, true);
         });
     }
 
@@ -229,8 +186,6 @@
         case 'cancel': return closePicker(card);
         case 'prepare': return save(card, 'prepare', {}, 'Preparing the bill…', 'Bill saved in Mega.');
         case 'prepare-gst': return save(card, 'prepare', { gst: true }, 'Preparing the GST bill…', 'GST bill saved in Mega.');
-        case 'contacts': return pickContact(card);
-        case 'send': return send(card, event);
         case 'share': return sharePdf(card);
         case 'close':
             if (window.confirm('Close this bill and delete it from Mega?')) save(card, 'close', {}, 'Closing…', 'Bill closed and deleted from Mega.');
