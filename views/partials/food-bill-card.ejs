@@ -50,7 +50,8 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
 
     <% if (link) { %>
     <div class="fb-ready" data-link="<%= link %>">
-        <p><strong><%= card.prepared.gst ? 'GST bill' : 'Bill' %> ready: <%= rupees(card.prepared.total) %></strong></p>
+        <p><strong><%= card.prepared.gst ? 'GST bill' : 'Bill' %> ready: <%= rupees(card.prepared.total) %></strong>
+            <% if (card.books) { %><span class="fb-invoice">Invoice <%= card.books.number %></span><% } %></p>
         <div class="fb-actions">
             <button type="button" class="btn btn-primary" data-do="share" hidden>Share PDF</button>
             <a class="btn btn-default" href="<%= link %>" download="Pearwoods-food-bill.pdf">Download PDF</a>
@@ -58,6 +59,18 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
         </div>
     </div>
     <% } %>
-    <% if (card.lines.length) { %><button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button><% } %>
+    <% if (card.lines.length) { %>
+    <div class="fb-closing">
+        <% if (card.books) { %>
+        <select class="form-control" aria-label="How the guest paid" data-invoice="<%= card.books.number %>">
+            <option value="">Paid by…</option>
+            <option value="cash">Cash</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+        </select>
+        <% } %>
+        <button type="button" class="btn btn-link fb-close" data-do="close">Close bill (paid)</button>
+    </div>
+    <% } %>
     <p class="checkin-status" role="status"></p>
 </section>
