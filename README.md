@@ -149,6 +149,9 @@ bank transfer.
 
 - `ZOHO_BOOKS_ORG_ID`: the Organization ID, in Zoho Books under your
   organization's name at the top right.
+- `ZOHO_BOOKS_ACCOUNT_ID`: the bank account that payments are deposited to. In
+  Zoho Books, open the account under Banking and copy the long number after
+  `/banking/` in the address. Without it, payments go to Undeposited Funds.
 - The Zoho key needs the Books scopes. Make a new code and refresh token as in
   "Getting the Zoho keys" above, with every scope the staff pages use:
   `WorkDrive.files.READ,ZohoFiles.files.READ,ZohoMail.accounts.READ,ZohoMail.messages.ALL,ZohoSheet.dataAPI.READ,ZohoSheet.dataAPI.UPDATE,ZohoBooks.settings.READ,ZohoBooks.contacts.READ,ZohoBooks.contacts.CREATE,ZohoBooks.invoices.READ,ZohoBooks.invoices.CREATE,ZohoBooks.invoices.UPDATE,ZohoBooks.invoices.DELETE,ZohoBooks.customerpayments.CREATE`
