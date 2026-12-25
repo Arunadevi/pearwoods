@@ -73,6 +73,9 @@
 .fb-close { padding-left: 0; }
 .fb-invoice { margin-left: 8px; color: #6b706b; }
 
+.fb-zoho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.fb-zoho .btn-link { padding: 0; }
+
 @media (min-width: 640px) {
     .fb-menu { columns: 2; column-gap: 24px; }
     .fb-menu fieldset { break-inside: avoid; }

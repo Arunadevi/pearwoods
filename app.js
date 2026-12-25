@@ -4,6 +4,7 @@ const { loadGallery, thumbnailHandler } = require('./lib/gallery');
 const { checkinRouter } = require('./lib/checkin');
 const { axisBookingsRouter } = require('./lib/axis-bookings');
 const { foodbillRouter, guestBill } = require('./lib/foodbill');
+const booksLogin = require('./lib/books-login');
 const dinnerMenu = require('./data/dinner-menu.json');
 
 var app = express();
@@ -28,5 +29,6 @@ app.use('/bookings/:key', axisBookingsRouter());
 // Secret staff page for guests' food bills, and the bill link guests get; see lib/foodbill.js.
 app.use('/foodbill/:key', foodbillRouter());
 app.get('/bill/:token.pdf', guestBill);
+app.get(booksLogin.CALLBACK, booksLogin.finish); // where Zoho sends staff back after signing in
 
 app.listen(port, () => console.log(`Listening on port ${port}`))

@@ -149,14 +149,34 @@ bank transfer.
 
 - `ZOHO_BOOKS_ORG_ID`: the Organization ID, in Zoho Books under your
   organization's name at the top right.
+- `ZOHO_BOOKS_ACCOUNT_ID`: the bank account that payments are deposited to. In
+  Zoho Books, open the account under Banking and copy the long number after
+  `/banking/` in the address. Without it, payments go to Undeposited Funds.
 - The Zoho key needs the Books scopes. Make a new code and refresh token as in
   "Getting the Zoho keys" above, with every scope the staff pages use:
   `WorkDrive.files.READ,ZohoFiles.files.READ,ZohoMail.accounts.READ,ZohoMail.messages.ALL,ZohoSheet.dataAPI.READ,ZohoSheet.dataAPI.UPDATE,ZohoBooks.settings.READ,ZohoBooks.contacts.READ,ZohoBooks.contacts.CREATE,ZohoBooks.invoices.READ,ZohoBooks.invoices.CREATE,ZohoBooks.invoices.UPDATE,ZohoBooks.invoices.DELETE,ZohoBooks.customerpayments.CREATE`
 - Zoho Books must have GST turned on, with a tax at the rate in `data/gst.json`.
 
+**Entries under each person's name (optional).** Entries are normally made as the
+user whose Zoho key is on Render. To have staff sign in to Zoho themselves on the
+food bill page, so Zoho Books shows who made each invoice and payment:
+
+1. In [api-console.zoho.com](https://api-console.zoho.com), choose **Add Client →
+   Server-based Applications**. Homepage: `https://pearwoods-ws.onrender.com`.
+   Authorized redirect URI: `https://pearwoods-ws.onrender.com/zoho-login/callback`.
+2. On Render, set `ZOHO_LOGIN_CLIENT_ID` and `ZOHO_LOGIN_CLIENT_SECRET` to that
+   client's ID and secret. Keep the other Zoho keys: the bookings sheet uses them.
+3. In Zoho Books, under **Settings → Users & Roles**, add each person with a role
+   that can view, create, edit and delete invoices, record customer payments and
+   view contacts and taxes.
+
+Each phone stays signed in for 30 days, in an encrypted cookie. GST bills then need
+this sign-in; bills without GST don't, unless they replace a GST bill.
+
 The PDF's address (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
 without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
-`lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js` and `lib/books.js`.
+`lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js`,
+`lib/books.js` and `lib/books-login.js`.
 
 ## Deployment
 

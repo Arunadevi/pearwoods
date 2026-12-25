@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <% if (!error) { %><meta http-equiv="refresh" content="0; url=<%= back %>"><% } %>
+    <title>Zoho Books sign-in | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <main class="checkin-list">
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } else { %><p>Signed in to Zoho Books.</p><% } %>
+        <a class="btn btn-primary" href="<%= back %>">Back to food bills</a>
+    </main>
+</body>
+
+</html>

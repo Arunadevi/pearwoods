@@ -37,6 +37,17 @@
         <% if (error) { %>
         <div class="alert alert-danger"><%= error %></div>
         <% } else { %>
+        <% if (booksLogin) { %>
+        <form method="post" action="<%= base %>/zoho/<%= booksUser ? 'logout' : 'login' %>" class="fb-zoho">
+            <% if (booksUser) { %>
+            <span>Zoho Books: <strong><%= booksUser.name %></strong></span>
+            <button type="submit" class="btn btn-link">Sign out of Zoho Books</button>
+            <% } else { %>
+            <span>GST bills are entered in Zoho Books under your name.</span>
+            <button type="submit" class="btn btn-primary">Sign in to Zoho Books</button>
+            <% } %>
+        </form>
+        <% } %>
         <% if (sheetError) { %><div class="alert alert-danger">Couldn't read the bookings sheet, so only bills already started are shown: <%= sheetError %></div><% } %>
         <% if (unreadable.length) { %><div class="alert alert-warning">Couldn't open in Mega: <%= unreadable.join(', ') %>.</div><% } %>
         <% if (!cards.length && !sheetError) { %><div class="checkin-empty">No occupied rooms in the bookings sheet today.</div><% } %>
