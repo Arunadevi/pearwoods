@@ -137,26 +137,9 @@ from the menu for each day of the stay. A guest with several rooms gets one bill
   Mega allows it). Until then a bill stays listed, even after the guest is gone
   from the sheet. A link already sent to the guest keeps working.
 
-**GST bills in Zoho Books (optional).** With `ZOHO_BOOKS_ORG_ID` set on Render,
-"Prepare GST bill" makes a draft invoice in Zoho Books and puts its invoice
-number on the PDF. "Close bill" asks how the guest paid (cash, UPI, card), marks
-the invoice sent and records the payment, and only then deletes the bill from
-Mega. If Zoho Books refuses, the reason is shown and the bill stays. Bills
-without GST never go to Books; preparing one deletes that guest's draft invoice.
-All invoices are under one customer, "Food bill guests" (`ZOHO_BOOKS_CUSTOMER`
-for another name), with the guest and room in the notes. UPI is recorded as a
-bank transfer.
-
-- `ZOHO_BOOKS_ORG_ID`: the Organization ID, in Zoho Books under your
-  organization's name at the top right.
-- The Zoho key needs the Books scopes. Make a new code and refresh token as in
-  "Getting the Zoho keys" above, with every scope the staff pages use:
-  `WorkDrive.files.READ,ZohoFiles.files.READ,ZohoMail.accounts.READ,ZohoMail.messages.ALL,ZohoSheet.dataAPI.READ,ZohoSheet.dataAPI.UPDATE,ZohoBooks.settings.READ,ZohoBooks.contacts.READ,ZohoBooks.contacts.CREATE,ZohoBooks.invoices.READ,ZohoBooks.invoices.CREATE,ZohoBooks.invoices.UPDATE,ZohoBooks.invoices.DELETE,ZohoBooks.customerpayments.CREATE`
-- Zoho Books must have GST turned on, with a tax at the rate in `data/gst.json`.
-
 The PDF's address (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
 without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
-`lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js` and `lib/books.js`.
+`lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js` and `lib/bill-link.js`.
 
 ## Deployment
 
