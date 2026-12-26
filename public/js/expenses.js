@@ -2,7 +2,7 @@
 // them, staff can adjust or add one), compress each, show a preview, and only then allow uploading.
 (function () {
     var page = document.getElementById('expenses');
-    if (!page || !document.getElementById('exp-upload')) return; // signed out
+    if (!page) return; // signed out
 
     var list = document.getElementById('exp-bills');
     var uploadButton = document.getElementById('exp-upload');
@@ -11,6 +11,8 @@
     var stage = editor.querySelector('.exp-stage');
     var cropBox = editor.querySelector('.exp-crop');
     var editorTitle = editor.querySelector('p');
+
+    var details = window.expenseDetails;
 
     var WHOLE = { x: 0, y: 0, w: 1, h: 1 };
     var MIN_CROP = 0.05;
@@ -38,18 +40,15 @@
         }).join('');
     }
 
-    function field(bill, name) {
-        return bill.el.querySelector('[name=' + name + ']');
+    // Signed out of Zoho, there are no details to fill in.
+    function hasDetails(bill) {
+        return !!bill.el.querySelector('.exp-details') && !details.empty(bill.el);
     }
 
-    function amountOk(value) {
-        return /^\d{1,7}(\.\d{1,2})?$/.test(value.replace(/[₹,\s]/g, '')) && Number(value.replace(/[₹,\s]/g, '')) > 0;
-    }
-
-    // Without the accounts sheet there is nothing to fill in.
+    // Either nothing typed (the photo is saved, for the sheet later) or enough for a row.
+    // A bill whose photo is saved only stays here to try the sheet again.
     function filledIn(bill) {
-        return !field(bill, 'amount')
-            || (amountOk(field(bill, 'amount').value) && field(bill, 'purpose').value && field(bill, 'date').value);
+        return bill.photo || hasDetails(bill) ? details.complete(bill.el) : true;
     }
 
     function refresh() {
@@ -57,7 +56,7 @@
         var ready = bills.length > 0 && previewed && bills.every(filledIn);
         if (!uploading && bills.length && !failed) {
             setStatus(pageStatus, !previewed ? 'Getting the previews ready…'
-                : ready ? 'Check each preview, then upload.' : 'Enter the amount and purpose of each bill to upload.');
+                : ready ? 'Check each preview, then upload.' : 'Enter both the amount and purpose of a bill, or leave its details empty for later.');
         }
         uploadButton.disabled = uploading || !ready;
         if (!uploading) {
@@ -70,7 +69,7 @@
             el.querySelector('.exp-another').disabled = locked || !bill.small;
             el.querySelector('.exp-remove').disabled = uploading;
             el.querySelectorAll('.exp-details [name]').forEach(function (input) {
-                input.disabled = locked || (input.name === 'date' && !!bill.photo); // the photo is filed by date
+                input.disabled = locked;
             });
         });
     }
@@ -219,36 +218,62 @@
 
     // ---- Upload ----
 
-    function send(bill) {
-        var status = bill.el.querySelector('.checkin-status');
+    function upload(bill) {
         var data = new FormData();
         data.append('id', bill.id);
         bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { data.append(input.name, input.value); });
-        if (bill.photo) data.append('saved', bill.photo.id); // only the sheet is left
-        else data.append('photo', bill.small, 'bill.jpg');
-        setStatus(status, 'Uploading…');
+        data.append('photo', bill.small, 'bill.jpg');
         return fetch(page.dataset.uploadUrl, { method: 'POST', body: data })
             .catch(function () { throw new Error('No connection. Please try again.'); })
             .then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (body) {
                     if (!res.ok) throw new Error(body.error || 'Upload failed. Please try again.');
-                    if (body.photo) bill.photo = body.photo;
-                    var where = bill.photo.folder + '/' + bill.photo.name;
-                    if (body.sheetError) throw new Error('Photo saved as ' + where + ', but the sheet isn\'t finished: ' + body.sheetError);
-                    bills = bills.filter(function (b) { return b !== bill; });
-                    bill.el.classList.add('saved');
-                    bill.el.querySelector('.exp-actions').remove();
-                    bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { input.disabled = true; });
-                    setStatus(status, 'Saved as ' + where + (body.row ? ' and entered in "' + body.row.tab + '", row ' + body.row.row : ''));
+                    bill.photo = body.photo;
+                    if (!body.sheeted) addWaiting(1);
                     var notice = page.querySelector('.exp-no-folder'); // "no folder yet": there is one now
                     if (notice) notice.remove();
-                    return true;
+                    if (body.sheetError) throw new Error(body.sheetError);
+                    return body.sheeted ? 'Saved as ' + place(bill) + ' and ' + details.where(body.row)
+                        : 'Saved as ' + place(bill) + (waiting ? '. Not in the sheet yet.' : '');
                 });
-            })
-            .catch(function (err) {
-                setStatus(status, err.message, true);
-                return false;
             });
+    }
+
+    // The photo was saved earlier, but the sheet wasn't finished.
+    function finishSheet(bill) {
+        return details.addToSheet(page.dataset.sheetUrl, bill.photo.id, bill.el).then(function (body) {
+            bill.photo.name = body.photo;
+            addWaiting(-1);
+            return 'Saved as ' + place(bill) + ' and ' + details.where(body.row);
+        });
+    }
+
+    function place(bill) { return bill.photo.folder + '/' + bill.photo.name; }
+
+    var waiting = page.querySelector('.exp-waiting'); // "2 bills are not in the sheet yet"
+    function addWaiting(change) {
+        if (!waiting) return;
+        var count = Math.max(0, Number(waiting.dataset.count) + change);
+        waiting.dataset.count = count;
+        waiting.hidden = !count;
+        waiting.querySelector('span').textContent = (count === 1 ? '1 bill is' : count + ' bills are') + ' not in the sheet yet.';
+    }
+
+    function send(bill) {
+        var status = bill.el.querySelector('.checkin-status');
+        var work = bill.photo ? finishSheet(bill) : upload(bill);
+        setStatus(status, bill.photo ? 'Adding to the sheet…' : 'Uploading…');
+        return work.then(function (text) {
+            bills = bills.filter(function (b) { return b !== bill; });
+            bill.el.classList.add('saved');
+            bill.el.querySelector('.exp-actions').remove();
+            bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { input.disabled = true; });
+            setStatus(status, text);
+            return true;
+        }).catch(function (err) {
+            setStatus(status, (bill.photo ? 'Photo saved as ' + place(bill) + ', but the sheet isn\'t finished: ' : '') + err.message, true);
+            return false;
+        });
     }
 
     uploadButton.addEventListener('click', function () {
@@ -272,7 +297,7 @@
     });
 
     window.addEventListener('beforeunload', function (event) {
-        if (bills.length) event.preventDefault(); // not uploaded yet
+        if (bills.some(function (b) { return !b.photo; })) event.preventDefault(); // not uploaded yet
     });
 
     // ---- Adjust trim ----

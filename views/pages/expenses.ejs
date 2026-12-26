@@ -33,7 +33,7 @@
     <%- include('../partials/staff-login', { purpose: 'expense bills' }) %>
     <% } else { %>
 
-    <main class="checkin-list" id="expenses" data-upload-url="<%= base %>/upload">
+    <main class="checkin-list" id="expenses" data-upload-url="<%= base %>/upload" data-sheet-url="<%= base %>/sheet">
         <% if (!place) { %>
         <div class="alert alert-danger">Couldn't read the folders in Mega. Reload the page to try again.</div>
         <% } else if (place.path) { %>
@@ -48,7 +48,7 @@
             <span>Zoho: <strong><%= zohoUser.name || 'signed in' %></strong></span>
             <button type="submit" class="btn btn-link">Sign out of Zoho</button>
             <% } else { %>
-            <span>Sign in to Zoho to add bills. They are entered in the accounts sheet under your name.</span>
+            <span>You can upload bills now. To add them to the accounts sheet, sign in to Zoho; they are entered under your name.</span>
             <button type="submit" class="btn btn-primary">Sign in to Zoho</button>
             <% } %>
         </form>
@@ -56,9 +56,14 @@
         <div class="alert alert-warning exp-no-sheet">Zoho sign-in isn't set up on the website yet, so bills are saved in Mega but not entered in the accounts sheet.</div>
         <% } %>
 
+        <% if (sheetOn) { %>
+        <p class="exp-waiting" data-count="<%= waiting %>"<%= waiting ? '' : ' hidden' %>>
+            <span><%= waiting === 1 ? '1 bill is' : `${waiting} bills are` %> not in the sheet yet.</span>
+            <% if (zohoUser) { %><a href="<%= base %>/to-sheet" class="btn btn-default">Add to sheet</a><% } %>
+        </p>
+        <% } %>
         <% if (zohoUser) { %><p class="exp-month-link"><a href="<%= base %>/month">See expenses by month</a></p><% } %>
 
-        <% if (!sheetOn || zohoUser) { %>
         <div class="exp-pick">
             <label class="btn btn-default exp-camera">Take photo
                 <input type="file" accept="image/*" capture="environment">
@@ -74,7 +79,6 @@
             <button type="button" id="exp-upload" class="btn btn-primary" disabled>Upload</button>
             <p id="exp-status" class="checkin-status" role="status">Add photos of today's bills. You'll see each one before it is uploaded.</p>
         </div>
-        <% } %>
     </main>
 
     <template id="exp-bill">
@@ -87,26 +91,10 @@
                     <button type="button" class="btn btn-link exp-another" disabled>Another bill in this photo</button>
                 </div>
             </div>
-            <% if (sheetOn) { %>
+            <% if (zohoUser) { %>
             <div class="exp-details">
-                <label>Amount (₹)
-                    <input name="amount" type="text" inputmode="decimal" autocomplete="off" class="form-control">
-                </label>
-                <label>Purpose
-                    <select name="purpose" class="form-control">
-                        <option value="">Choose…</option>
-                        <% purposes.forEach(function (p) { %><option><%= p %></option><% }); %>
-                    </select>
-                </label>
-                <label>Bill number
-                    <input name="billNumber" type="text" autocomplete="off" maxlength="60" placeholder="-" class="form-control">
-                </label>
-                <label>Date
-                    <input name="date" type="date" value="<%= today %>" max="<%= today %>" class="form-control">
-                </label>
-                <label class="exp-wide">Remarks
-                    <input name="remarks" type="text" autocomplete="off" maxlength="200" class="form-control">
-                </label>
+                <p class="exp-wide exp-hint">Fill this in now, or leave it empty and add the bill to the sheet later.</p>
+                <%- include('../partials/expense-fields', { date: today }) %>
             </div>
             <% } %>
             <p class="checkin-status" role="status"></p>
@@ -131,6 +119,7 @@
 
     <script src="/vendor/browser-image-compression/browser-image-compression.js"></script>
     <script src="/js/bill-edges.js"></script>
+    <script src="/js/expense-details.js"></script>
     <script src="/js/expenses.js"></script>
     <% } %>
 </body>

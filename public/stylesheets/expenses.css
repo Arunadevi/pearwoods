@@ -99,6 +99,11 @@
 .exp-ne, .exp-sw { cursor: nesw-resize; }
 .exp-editor-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
 
+/* Bills still to go in the sheet */
+.exp-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; background: #fff; border-radius: 12px; }
+.exp-waiting[hidden] { display: none; }
+.exp-hint, .exp-id { margin: 0; color: #6b706b; font-size: 13px; }
+
 /* Monthly view (views/pages/expenses-month.ejs) */
 .exp-month-link { margin: 0 0 14px; }
 .exp-month-pick { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }

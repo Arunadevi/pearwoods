@@ -199,12 +199,16 @@ folder, the first upload makes one in the account's own files, so share the
 folder, with full access, with every Mega account staff use. The page says which
 folder it will use.
 
-**Accounts sheet.** Staff also type each bill's amount, purpose, bill number, date
-and remarks. Once the photo is saved, these go into the next free row of the
+**Accounts sheet.** Photos can be uploaded without any details, and without signing
+in to Zoho. "Add to sheet" (`/expenses/<CHECKIN_KEY>/to-sheet`) then lists every bill
+that isn't in the sheet yet, from any day, to fill in its amount, purpose, bill
+number, date and remarks. They can also be typed while uploading. They go into the next free row of the
 month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the person
 signed in to Zoho on the page. A note on the row's date holds the expense ID,
-which is the photo's file name in Mega (`EXP-20261226-01`). If only the sheet fails, "Upload" tries it again
-without saving the photo twice.
+which is the photo's file name in Mega (`EXP-20261226-01`). Once the row is added,
+the photo is renamed `EXP-20261226-01-sheeted.jpg`, which takes it off the list;
+the account needs full access to the folder for that. Trying again after a failure
+doesn't add a second photo or row.
 
 **By month.** "See expenses by month" (`/expenses/<CHECKIN_KEY>/month`) shows a
 month's tab grouped by purpose, with a total for each purpose and the month, and a
@@ -219,8 +223,8 @@ link to each photo. Rows typed straight into the sheet are included, without a p
   every April: the ID is the part of its address after `/open/`.
 
 The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/expense-month.js`,
-`lib/books-login.js`,
-`public/js/expenses.js` and `public/js/bill-edges.js` (finds the bill in the photo).
+`lib/books-login.js`, `public/js/expenses.js`, `public/js/expense-details.js`,
+`public/js/expenses-to-sheet.js` and `public/js/bill-edges.js` (finds the bill in the photo).
 
 ## Deployment
 

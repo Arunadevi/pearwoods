@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Add bills to the sheet | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+    <link href="/stylesheets/expenses.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <header class="checkin-header">
+        <img src="/img/logo.png" alt="" class="checkin-logo">
+        <div>
+            <h1>Add bills to the sheet</h1>
+            <p><a href="<%= base %>/">Back to upload</a></p>
+        </div>
+    </header>
+
+    <main class="checkin-list" id="to-sheet" data-sheet-url="<%= base %>/sheet">
+        <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+        <% } else if (!bills.length) { %>
+        <div class="checkin-empty">Every uploaded bill is in the sheet.</div>
+        <% } %>
+
+        <% bills.forEach(function (bill) { %>
+        <form class="exp-bill" data-id="<%= bill.id %>">
+            <div class="exp-photo">
+                <div class="exp-preview">
+                    <a href="<%= base %>/photo/<%= bill.id %>" target="_blank" rel="noopener"><img src="<%= base %>/photo/<%= bill.id %>" alt="Bill <%= bill.id %>" loading="lazy"></a>
+                </div>
+            </div>
+            <div class="exp-details">
+                <p class="exp-wide exp-id"><strong><%= bill.id %></strong> <%= dateLabel(bill.date) %></p>
+                <%- include('../partials/expense-fields', { date: bill.date }) %>
+                <button type="submit" class="btn btn-primary exp-wide" disabled>Add to sheet</button>
+            </div>
+            <p class="checkin-status" role="status"></p>
+        </form>
+        <% }); %>
+    </main>
+
+    <script src="/js/expense-details.js"></script>
+    <script src="/js/expenses-to-sheet.js"></script>
+</body>
+
+</html>
