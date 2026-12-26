@@ -1,0 +1,90 @@
+/* Secret expenses page (views/pages/expenses.ejs); shares checkin.css */
+
+.exp-pick { display: flex; gap: 10px; margin-bottom: 14px; }
+.exp-pick .btn { position: relative; flex: 1; padding: 12px; border-radius: 12px; font-weight: 600; }
+.exp-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.exp-pick .btn:focus-within { outline: 2px solid var(--pw-green-dark); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .exp-camera { display: none; } } /* computers have no camera picker */
+
+.exp-bills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.exp-bill {
+    display: flex;
+    flex-direction: column;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    padding: 10px;
+}
+.exp-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    border-radius: 8px;
+    background: #e9e8e1;
+    overflow: hidden;
+}
+.exp-preview a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.exp-preview img { max-width: 100%; max-height: 100%; }
+.exp-bill.working .exp-preview { opacity: 0.4; }
+.exp-bill.saved { background: #eef3e0; }
+.exp-bill.saved .checkin-status { color: var(--pw-green-dark); font-weight: 600; overflow-wrap: anywhere; }
+.exp-actions { display: flex; justify-content: space-between; margin-top: auto; }
+.exp-actions .btn { padding: 8px 0 2px; font-size: 13px; }
+
+.exp-send {
+    position: sticky;
+    bottom: 0;
+    margin: 14px -16px 0;
+    padding: 12px 16px;
+    background: var(--pw-paper);
+    text-align: center;
+}
+.exp-send .btn { width: 100%; padding-top: 12px; padding-bottom: 12px; font-size: 16px; }
+
+.exp-editor {
+    width: 100%;
+    max-width: 720px;
+    max-height: 100%;
+    margin: auto;
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+    text-align: center;
+}
+.exp-editor::backdrop { background: rgba(0, 0, 0, 0.7); }
+.exp-stage {
+    position: relative;
+    display: inline-block;
+    margin: 8px 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.exp-stage canvas { display: block; max-width: 100%; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); }
+.exp-crop {
+    position: absolute;
+    border: 2px solid var(--pw-green);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    cursor: move;
+    touch-action: none;
+}
+.exp-handle { position: absolute; width: 40px; height: 40px; padding: 0; border: 0; background: none; touch-action: none; }
+.exp-handle::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--pw-green-dark);
+}
+.exp-nw, .exp-n, .exp-ne { top: -20px; }
+.exp-sw, .exp-s, .exp-se { bottom: -20px; }
+.exp-nw, .exp-w, .exp-sw { left: -20px; }
+.exp-ne, .exp-e, .exp-se { right: -20px; }
+.exp-n, .exp-s { left: calc(50% - 20px); cursor: ns-resize; }
+.exp-e, .exp-w { top: calc(50% - 20px); cursor: ew-resize; }
+.exp-nw, .exp-se { cursor: nwse-resize; }
+.exp-ne, .exp-sw { cursor: nesw-resize; }
+.exp-editor-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }

@@ -41,6 +41,7 @@ async function build() {
         `/checkin/* ${STAFF_ORIGIN}/checkin/:splat 302`,
         `/bookings/* ${STAFF_ORIGIN}/bookings/:splat 302`,
         `/foodbill/* ${STAFF_ORIGIN}/foodbill/:splat 302`,
+        `/expenses/* ${STAFF_ORIGIN}/expenses/:splat 302`,
         '',
     ].join('\n'));
     console.log(`Built ${path.relative(ROOT, DIST)}/`);

@@ -181,6 +181,22 @@ without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
 `lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js`,
 `lib/books.js` and `lib/books-login.js`.
 
+## Expenses page (staff only)
+
+A hidden page at `/expenses/<CHECKIN_KEY>`, with the same Mega sign-in as the
+other two, for uploading the day's bills. Each photo is trimmed to the edges of
+the bill and compressed (about 200 KB, 2000 px) in the browser, then shown as a
+preview; **Adjust trim** changes the edges by hand. The upload button works once
+every preview is ready.
+
+Bills are saved as `2026-12-26-bill-1.jpg`, numbered through the day (India
+time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or shared
+(set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
+folder, the first upload makes one in the account's own files, so share the
+folder, with full access, with every Mega account staff use. The page says which
+folder it will use. The code is in `lib/expenses.js`, `public/js/expenses.js` and
+`public/js/bill-edges.js` (finds the bill in the photo).
+
 ## Deployment
 
 The site runs as a web service on [Render](https://render.com):

@@ -1,0 +1,304 @@
+// Expenses page: trim each photo to the bill (bill-edges.js finds it, staff
+// can adjust it), compress it, show a preview, and only then allow uploading.
+(function () {
+    var page = document.getElementById('expenses');
+    if (!page) return;
+
+    var list = document.getElementById('exp-bills');
+    var uploadButton = document.getElementById('exp-upload');
+    var pageStatus = document.getElementById('exp-status');
+    var editor = document.getElementById('exp-editor');
+    var stage = editor.querySelector('.exp-stage');
+    var cropBox = editor.querySelector('.exp-crop');
+
+    var WHOLE = { x: 0, y: 0, w: 1, h: 1 };
+    var MIN_CROP = 0.05;
+    var MAX_PHOTO = 3000; // px; phones refuse to draw much bigger photos
+    var COMPRESSION = {
+        maxSizeMB: 200 / 1024, // about 200 KB: small print on bills has to stay readable
+        maxWidthOrHeight: 2000,
+        fileType: 'image/jpeg',
+        useWebWorker: true,
+        libURL: new URL('/vendor/browser-image-compression/browser-image-compression.js', location.href).href
+    };
+
+    var bills = []; // waiting to be uploaded: { id, file, crop, small, el, url }
+    var uploading = false;
+
+    function setStatus(el, text, isError) {
+        el.textContent = text;
+        el.classList.toggle('error', !!isError);
+    }
+
+    function newId() {
+        return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) {
+            return b.toString(16).padStart(2, '0');
+        }).join('');
+    }
+
+    function refresh() {
+        var ready = bills.length > 0 && bills.every(function (b) { return b.small; });
+        uploadButton.disabled = uploading || !ready;
+        if (!uploading) {
+            uploadButton.textContent = bills.length ? 'Upload ' + bills.length + (bills.length === 1 ? ' bill' : ' bills') : 'Upload';
+        }
+        list.querySelectorAll('.exp-bill:not(.saved)').forEach(function (el) {
+            var bill = bills.find(function (b) { return b.el === el; });
+            el.querySelector('.exp-adjust').disabled = uploading || !bill || !bill.small;
+            el.querySelector('.exp-remove').disabled = uploading;
+        });
+    }
+
+    // The photo the right way up, on a canvas.
+    function openPhoto(file) {
+        return new Promise(function (resolve, reject) {
+            var url = URL.createObjectURL(file);
+            var img = new Image();
+            img.onload = function () {
+                var scale = Math.min(1, MAX_PHOTO / Math.max(img.naturalWidth, img.naturalHeight));
+                var canvas = document.createElement('canvas');
+                canvas.width = Math.round(img.naturalWidth * scale);
+                canvas.height = Math.round(img.naturalHeight * scale);
+                var ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#fff'; // behind see-through PNGs
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                URL.revokeObjectURL(url);
+                resolve(canvas);
+            };
+            img.onerror = function () {
+                URL.revokeObjectURL(url);
+                reject(new Error('This photo can\'t be opened here. Try a JPG or PNG.'));
+            };
+            img.src = url;
+        });
+    }
+
+    function trim(canvas, crop) {
+        var out = document.createElement('canvas');
+        var x = Math.round(crop.x * canvas.width);
+        var y = Math.round(crop.y * canvas.height);
+        out.width = Math.max(1, Math.min(canvas.width - x, Math.round(crop.w * canvas.width)));
+        out.height = Math.max(1, Math.min(canvas.height - y, Math.round(crop.h * canvas.height)));
+        out.getContext('2d').drawImage(canvas, x, y, out.width, out.height, 0, 0, out.width, out.height);
+        return new Promise(function (resolve, reject) {
+            out.toBlob(function (blob) {
+                if (blob) resolve(new File([blob], 'bill.jpg', { type: 'image/jpeg' }));
+                else reject(new Error('Couldn\'t trim this photo. Try again.'));
+            }, 'image/jpeg', 0.95);
+        });
+    }
+
+    function showPreview(bill) {
+        var holder = bill.el.querySelector('.exp-preview');
+        var link = document.createElement('a');
+        var img = document.createElement('img');
+        if (bill.url) URL.revokeObjectURL(bill.url);
+        bill.url = URL.createObjectURL(bill.small);
+        link.href = bill.url; // tap to see it full size
+        link.target = '_blank';
+        img.src = bill.url;
+        img.alt = 'Preview of the trimmed bill';
+        link.appendChild(img);
+        holder.replaceChildren(link);
+    }
+
+    // Trims, compresses and previews one bill. crop is left out the first time, to find the bill.
+    function prepare(bill, crop) {
+        var status = bill.el.querySelector('.checkin-status');
+        var note = 'Trimmed by hand';
+        bill.small = null;
+        bill.el.classList.add('working');
+        setStatus(status, 'Trimming…');
+        refresh();
+        return openPhoto(bill.file)
+            .then(function (canvas) {
+                if (!crop) {
+                    crop = window.findBill(canvas);
+                    note = crop ? 'Trimmed to the bill' : 'Edges not found, so not trimmed';
+                    crop = crop || WHOLE;
+                } else if (crop.w === 1 && crop.h === 1) note = 'Whole photo';
+                bill.crop = crop;
+                return trim(canvas, crop);
+            })
+            .then(function (trimmed) {
+                setStatus(status, 'Compressing…');
+                return imageCompression(trimmed, COMPRESSION);
+            })
+            .then(function (small) {
+                bill.small = small;
+                showPreview(bill);
+                setStatus(status, note + ' · ' + Math.max(1, Math.round(small.size / 1024)) + ' KB');
+            })
+            .catch(function (err) {
+                // Can't be used, so it mustn't hold back the others.
+                bills = bills.filter(function (b) { return b !== bill; });
+                setStatus(status, err.message || 'Couldn\'t open this photo.', true);
+            })
+            .then(function () {
+                bill.el.classList.remove('working');
+                refresh();
+            });
+    }
+
+    var queue = Promise.resolve(); // one photo at a time: phones run out of memory otherwise
+
+    function addPhotos(files) {
+        Array.from(files).forEach(function (file) {
+            var el = document.getElementById('exp-bill').content.firstElementChild.cloneNode(true);
+            var bill = { id: newId(), file: file, el: el };
+            bills.push(bill);
+            list.appendChild(el);
+            setStatus(el.querySelector('.checkin-status'), 'Waiting…');
+            el.querySelector('.exp-adjust').addEventListener('click', function () { openEditor(bill); });
+            el.querySelector('.exp-remove').addEventListener('click', function () {
+                bills = bills.filter(function (b) { return b !== bill; });
+                if (bill.url) URL.revokeObjectURL(bill.url);
+                el.remove();
+                refresh();
+            });
+            queue = queue.then(function () { return bills.includes(bill) && prepare(bill); });
+        });
+        setStatus(pageStatus, 'Check each preview, then upload.');
+        refresh();
+    }
+
+    page.querySelectorAll('.exp-pick input').forEach(function (input) {
+        input.addEventListener('change', function () {
+            addPhotos(input.files);
+            input.value = ''; // so the same photo can be picked again
+        });
+    });
+
+    // ---- Upload ----
+
+    function send(bill) {
+        var status = bill.el.querySelector('.checkin-status');
+        var data = new FormData();
+        data.append('id', bill.id);
+        data.append('photo', bill.small, 'bill.jpg');
+        setStatus(status, 'Uploading…');
+        return fetch(page.dataset.uploadUrl, { method: 'POST', body: data })
+            .catch(function () { throw new Error('No connection. Please try again.'); })
+            .then(function (res) {
+                return res.json().catch(function () { return {}; }).then(function (body) {
+                    if (!res.ok) throw new Error(body.error || 'Upload failed. Please try again.');
+                    bills = bills.filter(function (b) { return b !== bill; });
+                    bill.el.classList.add('saved');
+                    bill.el.querySelector('.exp-actions').remove();
+                    setStatus(status, 'Saved as ' + body.name);
+                    var notice = page.querySelector('.alert-warning'); // "no folder yet": there is one now
+                    if (notice) notice.remove();
+                    return true;
+                });
+            })
+            .catch(function (err) {
+                setStatus(status, err.message, true);
+                return false;
+            });
+    }
+
+    uploadButton.addEventListener('click', function () {
+        var batch = bills.slice();
+        var saved = 0;
+        uploading = true;
+        refresh();
+        batch.reduce(function (before, bill, i) {
+            return before.then(function () {
+                uploadButton.textContent = 'Uploading ' + (i + 1) + ' of ' + batch.length + '…';
+                return send(bill);
+            }).then(function (ok) { if (ok) saved++; });
+        }, Promise.resolve()).then(function () {
+            uploading = false;
+            var failed = batch.length - saved;
+            if (failed) setStatus(pageStatus, saved + ' of ' + batch.length + ' saved. Tap Upload to try the rest again.', true);
+            else setStatus(pageStatus, (saved === 1 ? 'The bill is' : 'All ' + saved + ' bills are') + ' saved in Mega.');
+            refresh();
+        });
+    });
+
+    window.addEventListener('beforeunload', function (event) {
+        if (bills.length) event.preventDefault(); // not uploaded yet
+    });
+
+    // ---- Adjust trim ----
+
+    var editing = null; // { bill, crop }
+
+    function drawCrop() {
+        var c = editing.crop;
+        cropBox.style.left = c.x * 100 + '%';
+        cropBox.style.top = c.y * 100 + '%';
+        cropBox.style.width = c.w * 100 + '%';
+        cropBox.style.height = c.h * 100 + '%';
+    }
+
+    function openEditor(bill) {
+        openPhoto(bill.file).then(function (canvas) {
+            var old = stage.querySelector('canvas');
+            if (old) old.remove();
+            stage.prepend(canvas);
+            editing = { bill: bill, crop: Object.assign({}, bill.crop) };
+            drawCrop();
+            editor.showModal();
+        }).catch(function (err) {
+            setStatus(bill.el.querySelector('.checkin-status'), err.message, true);
+        });
+    }
+
+    // Moves the named edges ("n", "se"...) or, with none, the whole box.
+    function move(from, edges, dx, dy) {
+        var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+        var left = from.x;
+        var top = from.y;
+        var right = from.x + from.w;
+        var bottom = from.y + from.h;
+        if (!edges) {
+            left = clamp(left + dx, 0, 1 - from.w);
+            top = clamp(top + dy, 0, 1 - from.h);
+            return { x: left, y: top, w: from.w, h: from.h };
+        }
+        if (edges.includes('w')) left = clamp(left + dx, 0, right - MIN_CROP);
+        if (edges.includes('e')) right = clamp(right + dx, left + MIN_CROP, 1);
+        if (edges.includes('n')) top = clamp(top + dy, 0, bottom - MIN_CROP);
+        if (edges.includes('s')) bottom = clamp(bottom + dy, top + MIN_CROP, 1);
+        return { x: left, y: top, w: right - left, h: bottom - top };
+    }
+
+    cropBox.addEventListener('pointerdown', function (event) {
+        var drag = { edges: event.target.dataset.edges, x: event.clientX, y: event.clientY, crop: editing.crop };
+        var box = stage.getBoundingClientRect();
+        event.preventDefault();
+        cropBox.setPointerCapture(event.pointerId);
+        cropBox.onpointermove = function (e) {
+            if (e.pointerId !== event.pointerId) return;
+            editing.crop = move(drag.crop, drag.edges, (e.clientX - drag.x) / box.width, (e.clientY - drag.y) / box.height);
+            drawCrop();
+        };
+        cropBox.onpointerup = cropBox.onpointercancel = function (e) {
+            if (e.pointerId === event.pointerId) cropBox.onpointermove = null;
+        };
+    });
+
+    cropBox.addEventListener('keydown', function (event) {
+        var step = { ArrowLeft: [-0.01, 0], ArrowRight: [0.01, 0], ArrowUp: [0, -0.01], ArrowDown: [0, 0.01] }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        editing.crop = move(editing.crop, event.target.dataset.edges, step[0], step[1]);
+        drawCrop();
+    });
+
+    document.getElementById('exp-whole').addEventListener('click', function () {
+        editing.crop = Object.assign({}, WHOLE);
+        drawCrop();
+    });
+    document.getElementById('exp-cancel').addEventListener('click', function () { editor.close(); });
+    document.getElementById('exp-done').addEventListener('click', function () {
+        var bill = editing.bill;
+        var crop = editing.crop;
+        editor.close();
+        bill.small = null; // no uploading until the new preview is ready
+        refresh();
+        queue = queue.then(function () { return prepare(bill, crop); });
+    });
+})();
