@@ -194,10 +194,11 @@ upload button works once every preview is ready.
 Bills are saved as `Dec/EXP-20261226-01.jpg`, numbered through the day
 (India time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or
 shared. A new month's folder is made with its first bill
-(set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
-folder, the first upload makes one in the account's own files, so share the
-folder, with full access, with every Mega account staff use. The page says which
-folder it will use.
+(set `MEGA_EXPENSES_FOLDER` for another name). Only the account that owns
+`pearwoods IDs` makes the folder if it's missing; share it, with full access, with
+every Mega account staff use. An account that can't see it can't upload, because a
+folder of its own would be private to it. Bills already in such a private folder can
+be copied to the shared one with a button on the page.
 
 **Accounts sheet.** Photos can be uploaded without any details, and without signing
 in to Zoho. "Add to sheet" (`/expenses/<CHECKIN_KEY>/to-sheet`) then lists every bill

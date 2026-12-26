@@ -38,8 +38,16 @@
         <div class="alert alert-danger">Couldn't read the folders in Mega. Reload the page to try again.</div>
         <% } else if (place.path) { %>
         <p class="checkin-mega-report">Mega: <%= place.path %><%= place.shared ? ' (shared with this account)' : '' %></p>
+        <% if (place.stray) { %>
+        <form method="post" action="<%= base %>/collect" class="alert alert-warning exp-stray" onsubmit="this.querySelector('button').disabled = true">
+            <p><%= place.stray === 1 ? '1 bill is' : `${place.stray} bills are` %> in this account's own "<%= folderName %>" folder, where no one else can see <%= place.stray === 1 ? 'it' : 'them' %>.</p>
+            <button type="submit" class="btn btn-primary">Copy to the shared folder</button>
+        </form>
+        <% } %>
+        <% } else if (!place.canMake) { %>
+        <div class="alert alert-danger"><% if (place.locked) { %>A folder shared with this Mega account can't be opened here yet. Open Mega once with this account (the app or mega.nz), then reload this page.<% } else { %>This Mega account can't see the "<%= folderName %>" folder. Ask its owner to share it with this account, with full access, then reload this page.<% } %></div>
         <% } else { %>
-        <div class="alert alert-warning exp-no-folder">This Mega account has no "<%= folderName %>" folder yet, so the first upload will make one. If someone else already has it, ask them to share it with this account first, then reload this page.</div>
+        <div class="alert alert-warning exp-no-folder">This Mega account has no "<%= folderName %>" folder yet, so the first upload will make one. Then share it, with full access, with the Mega accounts staff use.</div>
         <% } %>
 
         <% if (sheetOn) { %>
@@ -64,6 +72,7 @@
         <% } %>
         <% if (zohoUser) { %><p class="exp-month-link"><a href="<%= base %>/month">See expenses by month</a></p><% } %>
 
+        <% if (place && (place.path || place.canMake)) { %>
         <div class="exp-pick">
             <label class="btn btn-default exp-camera">Take photo
                 <input type="file" accept="image/*" capture="environment">
@@ -90,6 +99,7 @@
             </div>
             <% } %>
         </div>
+        <% } %>
     </main>
 
     <template id="exp-bill">
@@ -128,11 +138,13 @@
         </div>
     </dialog>
 
+    <% if (place && (place.path || place.canMake)) { %>
     <script src="/vendor/browser-image-compression/browser-image-compression.js"></script>
     <script src="/js/bill-edges.js"></script>
     <script src="/js/bill-reader.js"></script>
     <script src="/js/expense-details.js"></script>
     <script src="/js/expenses.js"></script>
+    <% } %>
     <% } %>
 </body>
 
