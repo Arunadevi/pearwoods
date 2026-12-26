@@ -2,7 +2,7 @@
 // can adjust it), compress it, show a preview, and only then allow uploading.
 (function () {
     var page = document.getElementById('expenses');
-    if (!page) return;
+    if (!page || !document.getElementById('exp-upload')) return; // signed out
 
     var list = document.getElementById('exp-bills');
     var uploadButton = document.getElementById('exp-upload');
@@ -22,8 +22,9 @@
         libURL: new URL('/vendor/browser-image-compression/browser-image-compression.js', location.href).href
     };
 
-    var bills = []; // waiting to be uploaded: { id, file, crop, small, el, url }
+    var bills = []; // waiting to be uploaded: { id, file, crop, small, el, url, photo (once it's in Mega) }
     var uploading = false;
+    var failed = false; // the last upload left some bills behind
 
     function setStatus(el, text, isError) {
         el.textContent = text;
@@ -36,16 +37,39 @@
         }).join('');
     }
 
+    function field(bill, name) {
+        return bill.el.querySelector('[name=' + name + ']');
+    }
+
+    function amountOk(value) {
+        return /^\d{1,7}(\.\d{1,2})?$/.test(value.replace(/[₹,\s]/g, '')) && Number(value.replace(/[₹,\s]/g, '')) > 0;
+    }
+
+    // Without the accounts sheet there is nothing to fill in.
+    function filledIn(bill) {
+        return !field(bill, 'amount')
+            || (amountOk(field(bill, 'amount').value) && field(bill, 'purpose').value && field(bill, 'date').value);
+    }
+
     function refresh() {
-        var ready = bills.length > 0 && bills.every(function (b) { return b.small; });
+        var previewed = bills.every(function (b) { return b.small; });
+        var ready = bills.length > 0 && previewed && bills.every(filledIn);
+        if (!uploading && bills.length && !failed) {
+            setStatus(pageStatus, !previewed ? 'Getting the previews ready…'
+                : ready ? 'Check each preview, then upload.' : 'Enter the amount and purpose of each bill to upload.');
+        }
         uploadButton.disabled = uploading || !ready;
         if (!uploading) {
             uploadButton.textContent = bills.length ? 'Upload ' + bills.length + (bills.length === 1 ? ' bill' : ' bills') : 'Upload';
         }
         list.querySelectorAll('.exp-bill:not(.saved)').forEach(function (el) {
             var bill = bills.find(function (b) { return b.el === el; });
-            el.querySelector('.exp-adjust').disabled = uploading || !bill || !bill.small;
+            var locked = uploading || !bill;
+            el.querySelector('.exp-adjust').disabled = locked || !bill.small || !!bill.photo;
             el.querySelector('.exp-remove').disabled = uploading;
+            el.querySelectorAll('.exp-details [name]').forEach(function (input) {
+                input.disabled = locked || (input.name === 'date' && !!bill.photo); // the photo is filed by date
+            });
         });
     }
 
@@ -149,6 +173,7 @@
             var bill = { id: newId(), file: file, el: el };
             bills.push(bill);
             list.appendChild(el);
+            el.addEventListener('input', refresh);
             setStatus(el.querySelector('.checkin-status'), 'Waiting…');
             el.querySelector('.exp-adjust').addEventListener('click', function () { openEditor(bill); });
             el.querySelector('.exp-remove').addEventListener('click', function () {
@@ -159,7 +184,7 @@
             });
             queue = queue.then(function () { return bills.includes(bill) && prepare(bill); });
         });
-        setStatus(pageStatus, 'Check each preview, then upload.');
+        failed = false;
         refresh();
     }
 
@@ -176,18 +201,24 @@
         var status = bill.el.querySelector('.checkin-status');
         var data = new FormData();
         data.append('id', bill.id);
-        data.append('photo', bill.small, 'bill.jpg');
+        bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { data.append(input.name, input.value); });
+        if (bill.photo) data.append('saved', '1'); // only the sheet is left
+        else data.append('photo', bill.small, 'bill.jpg');
         setStatus(status, 'Uploading…');
         return fetch(page.dataset.uploadUrl, { method: 'POST', body: data })
             .catch(function () { throw new Error('No connection. Please try again.'); })
             .then(function (res) {
                 return res.json().catch(function () { return {}; }).then(function (body) {
                     if (!res.ok) throw new Error(body.error || 'Upload failed. Please try again.');
+                    if (body.photo) bill.photo = body.photo;
+                    var where = bill.photo.folder + '/' + bill.photo.name;
+                    if (body.sheetError) throw new Error('Photo saved as ' + where + ', but the sheet isn\'t filled in: ' + body.sheetError);
                     bills = bills.filter(function (b) { return b !== bill; });
                     bill.el.classList.add('saved');
                     bill.el.querySelector('.exp-actions').remove();
-                    setStatus(status, 'Saved as ' + body.folder + '/' + body.name);
-                    var notice = page.querySelector('.alert-warning'); // "no folder yet": there is one now
+                    bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { input.disabled = true; });
+                    setStatus(status, 'Saved as ' + where + (body.row ? ' and entered in "' + body.row.tab + '", row ' + body.row.row : ''));
+                    var notice = page.querySelector('.exp-no-folder'); // "no folder yet": there is one now
                     if (notice) notice.remove();
                     return true;
                 });
@@ -202,6 +233,7 @@
         var batch = bills.slice();
         var saved = 0;
         uploading = true;
+        failed = false;
         refresh();
         batch.reduce(function (before, bill, i) {
             return before.then(function () {
@@ -210,9 +242,9 @@
             }).then(function (ok) { if (ok) saved++; });
         }, Promise.resolve()).then(function () {
             uploading = false;
-            var failed = batch.length - saved;
+            failed = saved < batch.length;
             if (failed) setStatus(pageStatus, saved + ' of ' + batch.length + ' saved. Tap Upload to try the rest again.', true);
-            else setStatus(pageStatus, (saved === 1 ? 'The bill is' : 'All ' + saved + ' bills are') + ' saved in Mega.');
+            else setStatus(pageStatus, (saved === 1 ? 'The bill is' : 'All ' + saved + ' bills are') + ' saved.');
             refresh();
         });
     });

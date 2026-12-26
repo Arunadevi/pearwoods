@@ -6,15 +6,25 @@
 .exp-pick .btn:focus-within { outline: 2px solid var(--pw-green-dark); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .exp-camera { display: none; } } /* computers have no camera picker */
 
-.exp-bills { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.exp-zoho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.exp-zoho .btn-link { padding: 0; }
+
 .exp-bill {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-bottom: 12px;
     background: #fff;
     border-radius: 14px;
     box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
-    padding: 10px;
+    padding: 12px;
 }
+.exp-photo { flex: 1 1 130px; max-width: 240px; }
+.exp-details { flex: 2 1 160px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-content: start; }
+.exp-details label { margin: 0; font-size: 13px; font-weight: 600; min-width: 0; }
+.exp-details .form-control { margin-top: 2px; width: 100%; font-size: 16px; font-weight: 400; } /* smaller text makes iPhones zoom in */
+.exp-details .exp-wide { grid-column: 1 / -1; }
+.exp-bill .checkin-status { flex-basis: 100%; }
 .exp-preview {
     display: flex;
     align-items: center;
@@ -29,7 +39,7 @@
 .exp-bill.working .exp-preview { opacity: 0.4; }
 .exp-bill.saved { background: #eef3e0; }
 .exp-bill.saved .checkin-status { color: var(--pw-green-dark); font-weight: 600; overflow-wrap: anywhere; }
-.exp-actions { display: flex; justify-content: space-between; margin-top: auto; }
+.exp-actions { display: flex; justify-content: space-between; }
 .exp-actions .btn { padding: 8px 0 2px; font-size: 13px; }
 
 .exp-send {

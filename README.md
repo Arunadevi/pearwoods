@@ -195,8 +195,24 @@ shared. A new month's folder is made with its first bill
 (set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
 folder, the first upload makes one in the account's own files, so share the
 folder, with full access, with every Mega account staff use. The page says which
-folder it will use. The code is in `lib/expenses.js`, `public/js/expenses.js` and
-`public/js/bill-edges.js` (finds the bill in the photo).
+folder it will use.
+
+**Accounts sheet.** Staff also type each bill's amount, purpose, bill number, date
+and remarks. Once the photo is saved, these go into the next free row of the
+month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the person
+signed in to Zoho on the page. If only the sheet fails, "Upload" tries it again
+without saving the photo twice.
+
+- Zoho sign-in needs `ZOHO_LOGIN_CLIENT_ID` and `ZOHO_LOGIN_CLIENT_SECRET`, as under
+  "Entries under each person's name" above. One sign-in covers this page and the
+  food bill page. Without them, bills are only saved in Mega.
+- Share the sheet, with edit access, with each person's Zoho account.
+- `data/expenses-sheet.json` holds the purposes (keep them the same as the sheet's
+  dropdown) and the sheet's ID for each April-March year. Add the new sheet there
+  every April: the ID is the part of its address after `/open/`.
+
+The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/books-login.js`,
+`public/js/expenses.js` and `public/js/bill-edges.js` (finds the bill in the photo).
 
 ## Deployment
 
