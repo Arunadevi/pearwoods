@@ -186,7 +186,7 @@
                     bills = bills.filter(function (b) { return b !== bill; });
                     bill.el.classList.add('saved');
                     bill.el.querySelector('.exp-actions').remove();
-                    setStatus(status, 'Saved as ' + body.name);
+                    setStatus(status, 'Saved as ' + body.folder + '/' + body.name);
                     var notice = page.querySelector('.alert-warning'); // "no folder yet": there is one now
                     if (notice) notice.remove();
                     return true;

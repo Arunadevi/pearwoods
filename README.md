@@ -189,8 +189,9 @@ the bill and compressed (about 200 KB, 2000 px) in the browser, then shown as a
 preview; **Adjust trim** changes the edges by hand. The upload button works once
 every preview is ready.
 
-Bills are saved as `2026-12-26-bill-1.jpg`, numbered through the day (India
-time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or shared
+Bills are saved as `Dec 2026/2026-12-26-bill-1.jpg`, numbered through the day
+(India time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or
+shared. A new month's folder is made with its first bill
 (set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
 folder, the first upload makes one in the account's own files, so share the
 folder, with full access, with every Mega account staff use. The page says which
