@@ -1,5 +1,5 @@
-// Expenses page: trim each photo to the bill (bill-edges.js finds it, staff
-// can adjust it), compress it, show a preview, and only then allow uploading.
+// Expenses page: trim each photo to the bills in it (bill-edges.js finds
+// them, staff can adjust or add one), compress each, show a preview, and only then allow uploading.
 (function () {
     var page = document.getElementById('expenses');
     if (!page || !document.getElementById('exp-upload')) return; // signed out
@@ -10,10 +10,11 @@
     var editor = document.getElementById('exp-editor');
     var stage = editor.querySelector('.exp-stage');
     var cropBox = editor.querySelector('.exp-crop');
+    var editorTitle = editor.querySelector('p');
 
     var WHOLE = { x: 0, y: 0, w: 1, h: 1 };
     var MIN_CROP = 0.05;
-    var MAX_PHOTO = 3000; // px; phones refuse to draw much bigger photos
+    var MAX_PHOTO = 4096; // px; iPhones refuse to draw much bigger photos
     var COMPRESSION = {
         maxSizeMB: 200 / 1024, // about 200 KB: small print on bills has to stay readable
         maxWidthOrHeight: 2000,
@@ -66,6 +67,7 @@
             var bill = bills.find(function (b) { return b.el === el; });
             var locked = uploading || !bill;
             el.querySelector('.exp-adjust').disabled = locked || !bill.small || !!bill.photo;
+            el.querySelector('.exp-another').disabled = locked || !bill.small;
             el.querySelector('.exp-remove').disabled = uploading;
             el.querySelectorAll('.exp-details [name]').forEach(function (input) {
                 input.disabled = locked || (input.name === 'date' && !!bill.photo); // the photo is filed by date
@@ -127,24 +129,16 @@
         holder.replaceChildren(link);
     }
 
-    // Trims, compresses and previews one bill. crop is left out the first time, to find the bill.
-    function prepare(bill, crop) {
+    // Trims, compresses and previews one bill. canvas is its photo, if already open.
+    function prepare(bill, crop, note, canvas) {
         var status = bill.el.querySelector('.checkin-status');
-        var note = 'Trimmed by hand';
         bill.small = null;
+        bill.crop = crop;
         bill.el.classList.add('working');
         setStatus(status, 'Trimming…');
         refresh();
-        return openPhoto(bill.file)
-            .then(function (canvas) {
-                if (!crop) {
-                    crop = window.findBill(canvas);
-                    note = crop ? 'Trimmed to the bill' : 'Edges not found, so not trimmed';
-                    crop = crop || WHOLE;
-                } else if (crop.w === 1 && crop.h === 1) note = 'Whole photo';
-                bill.crop = crop;
-                return trim(canvas, crop);
-            })
+        return (canvas ? Promise.resolve(canvas) : openPhoto(bill.file))
+            .then(function (photo) { return trim(photo, crop); })
             .then(function (trimmed) {
                 setStatus(status, 'Compressing…');
                 return imageCompression(trimmed, COMPRESSION);
@@ -154,35 +148,63 @@
                 showPreview(bill);
                 setStatus(status, note + ' · ' + Math.max(1, Math.round(small.size / 1024)) + ' KB');
             })
-            .catch(function (err) {
-                // Can't be used, so it mustn't hold back the others.
-                bills = bills.filter(function (b) { return b !== bill; });
-                setStatus(status, err.message || 'Couldn\'t open this photo.', true);
-            })
+            .catch(function (err) { giveUp(bill, err); })
             .then(function () {
                 bill.el.classList.remove('working');
                 refresh();
             });
     }
 
+    // Can't be used, so it mustn't hold back the others.
+    function giveUp(bill, err) {
+        bills = bills.filter(function (b) { return b !== bill; });
+        setStatus(bill.el.querySelector('.checkin-status'), err.message || 'Couldn\'t open this photo.', true);
+        refresh();
+    }
+
     var queue = Promise.resolve(); // one photo at a time: phones run out of memory otherwise
+
+    // Adds a card for one bill, after the given one or at the end.
+    function addBill(file, after) {
+        var el = document.getElementById('exp-bill').content.firstElementChild.cloneNode(true);
+        var bill = { id: newId(), file: file, el: el };
+        bills.splice(after ? bills.indexOf(after) + 1 : bills.length, 0, bill);
+        list.insertBefore(el, after ? after.el.nextSibling : null);
+        el.addEventListener('input', refresh);
+        setStatus(el.querySelector('.checkin-status'), 'Waiting…');
+        el.querySelector('.exp-adjust').addEventListener('click', function () { openEditor(bill); });
+        el.querySelector('.exp-another').addEventListener('click', function () { openEditor(bill, true); });
+        el.querySelector('.exp-remove').addEventListener('click', function () {
+            bills = bills.filter(function (b) { return b !== bill; });
+            if (bill.url) URL.revokeObjectURL(bill.url);
+            el.remove();
+            refresh();
+        });
+        return bill;
+    }
+
+    // One photo can hold several bills: each gets its own card.
+    function splitPhoto(first) {
+        setStatus(first.el.querySelector('.checkin-status'), 'Looking for bills…');
+        return openPhoto(first.file).then(function (canvas) {
+            if (!bills.includes(first)) return; // removed meanwhile
+            var crops = window.findBills(canvas);
+            var found = crops.map(function () { return first; });
+            for (var i = 1; i < crops.length; i++) found[i] = addBill(first.file, found[i - 1]);
+            if (!crops.length) return prepare(first, WHOLE, 'Edges not found, so not trimmed', canvas);
+            return crops.reduce(function (before, crop, n) {
+                return before.then(function () {
+                    var note = crops.length > 1 ? 'Bill ' + (n + 1) + ' of ' + crops.length + ' in this photo' : 'Trimmed to the bill';
+                    return bills.includes(found[n]) && prepare(found[n], crop, note, canvas);
+                });
+            }, Promise.resolve());
+        }).catch(function (err) { giveUp(first, err); });
+    }
 
     function addPhotos(files) {
         Array.from(files).forEach(function (file) {
-            var el = document.getElementById('exp-bill').content.firstElementChild.cloneNode(true);
-            var bill = { id: newId(), file: file, el: el };
-            bills.push(bill);
-            list.appendChild(el);
-            el.addEventListener('input', refresh);
-            setStatus(el.querySelector('.checkin-status'), 'Waiting…');
-            el.querySelector('.exp-adjust').addEventListener('click', function () { openEditor(bill); });
-            el.querySelector('.exp-remove').addEventListener('click', function () {
-                bills = bills.filter(function (b) { return b !== bill; });
-                if (bill.url) URL.revokeObjectURL(bill.url);
-                el.remove();
-                refresh();
-            });
-            queue = queue.then(function () { return bills.includes(bill) && prepare(bill); });
+            var bill = addBill(file);
+            queue = queue.then(function () { return bills.includes(bill) && splitPhoto(bill); });
         });
         failed = false;
         refresh();
@@ -255,7 +277,7 @@
 
     // ---- Adjust trim ----
 
-    var editing = null; // { bill, crop }
+    var editing = null; // { bill, crop, another }
 
     function drawCrop() {
         var c = editing.crop;
@@ -265,12 +287,14 @@
         cropBox.style.height = c.h * 100 + '%';
     }
 
-    function openEditor(bill) {
+    // another: marks out one more bill in the same photo, instead of changing this one.
+    function openEditor(bill, another) {
         openPhoto(bill.file).then(function (canvas) {
             var old = stage.querySelector('canvas');
             if (old) old.remove();
             stage.prepend(canvas);
-            editing = { bill: bill, crop: Object.assign({}, bill.crop) };
+            editing = { bill: bill, crop: Object.assign({}, another ? WHOLE : bill.crop), another: another };
+            editorTitle.textContent = another ? 'Drag the edges to fit the other bill.' : 'Drag the edges to fit the bill.';
             drawCrop();
             editor.showModal();
         }).catch(function (err) {
@@ -326,11 +350,11 @@
     });
     document.getElementById('exp-cancel').addEventListener('click', function () { editor.close(); });
     document.getElementById('exp-done').addEventListener('click', function () {
-        var bill = editing.bill;
+        var bill = editing.another ? addBill(editing.bill.file, editing.bill) : editing.bill;
         var crop = editing.crop;
         editor.close();
         bill.small = null; // no uploading until the new preview is ready
         refresh();
-        queue = queue.then(function () { return prepare(bill, crop); });
+        queue = queue.then(function () { return bills.includes(bill) && prepare(bill, crop, crop.w === 1 && crop.h === 1 ? 'Whole photo' : 'Trimmed by hand'); });
     });
 })();

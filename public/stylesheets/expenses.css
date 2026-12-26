@@ -39,7 +39,7 @@
 .exp-bill.working .exp-preview { opacity: 0.4; }
 .exp-bill.saved { background: #eef3e0; }
 .exp-bill.saved .checkin-status { color: var(--pw-green-dark); font-weight: 600; overflow-wrap: anywhere; }
-.exp-actions { display: flex; justify-content: space-between; }
+.exp-actions { display: flex; flex-wrap: wrap; justify-content: space-between; }
 .exp-actions .btn { padding: 8px 0 2px; font-size: 13px; }
 
 .exp-send {

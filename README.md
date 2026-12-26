@@ -186,8 +186,10 @@ without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
 A hidden page at `/expenses/<CHECKIN_KEY>`, with the same Mega sign-in as the
 other two, for uploading the day's bills. Each photo is trimmed to the edges of
 the bill and compressed (about 200 KB, 2000 px) in the browser, then shown as a
-preview; **Adjust trim** changes the edges by hand. The upload button works once
-every preview is ready.
+preview; **Adjust trim** changes the edges by hand. A photo of several bills is
+split, and each bill gets its own preview, details, file and sheet row. **Another
+bill in this photo** adds one that wasn't found, such as bills that touch. The
+upload button works once every preview is ready.
 
 Bills are saved as `Dec/2026-12-26-bill-1.jpg`, numbered through the day
 (India time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or
