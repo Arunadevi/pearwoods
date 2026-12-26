@@ -12,6 +12,7 @@
     "build:static": "node scripts/build-static.js"
   },
   "dependencies": {
+    "@tesseract.js-data/eng": "^1.0.0",
     "browser-image-compression": "^2.0.2",
     "ejs": "^3.1.9",
     "exceljs": "^4.4.0",
@@ -21,7 +22,8 @@
     "multer": "^2.5.0",
     "path": "^0.12.7",
     "pdfkit": "^0.21.0",
-    "sharp": "^0.34.5"
+    "sharp": "^0.34.5",
+    "tesseract.js": "^7.0.0"
   },
   "engines": {
     "node": ">=18.17"

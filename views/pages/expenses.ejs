@@ -59,7 +59,7 @@
         <% if (sheetOn) { %>
         <p class="exp-waiting" data-count="<%= waiting %>"<%= waiting ? '' : ' hidden' %>>
             <span><%= waiting === 1 ? '1 bill is' : `${waiting} bills are` %> not in the sheet yet.</span>
-            <% if (zohoUser) { %><a href="<%= base %>/to-sheet" class="btn btn-default">Add to sheet</a><% } %>
+            <% if (zohoUser) { %><a href="<%= base %>/to-sheet" class="btn btn-primary">Add to sheet</a><% } %>
         </p>
         <% } %>
         <% if (zohoUser) { %><p class="exp-month-link"><a href="<%= base %>/month">See expenses by month</a></p><% } %>
@@ -78,6 +78,17 @@
         <div class="exp-send">
             <button type="button" id="exp-upload" class="btn btn-primary" disabled>Upload</button>
             <p id="exp-status" class="checkin-status" role="status">Add photos of today's bills. You'll see each one before it is uploaded.</p>
+            <% if (sheetOn) { %>
+            <div class="exp-next" hidden>
+                <% if (zohoUser) { %>
+                <a href="<%= base %>/to-sheet" class="btn btn-default">Add to sheet</a>
+                <% } else { %>
+                <form method="post" action="<%= base %>/zoho/login">
+                    <button type="submit" class="btn btn-default">Sign in to Zoho to add to sheet</button>
+                </form>
+                <% } %>
+            </div>
+            <% } %>
         </div>
     </main>
 
@@ -119,6 +130,7 @@
 
     <script src="/vendor/browser-image-compression/browser-image-compression.js"></script>
     <script src="/js/bill-edges.js"></script>
+    <script src="/js/bill-reader.js"></script>
     <script src="/js/expense-details.js"></script>
     <script src="/js/expenses.js"></script>
     <% } %>

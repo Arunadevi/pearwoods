@@ -17,6 +17,11 @@
 
         form.addEventListener('input', refresh);
         refresh(); // the browser may have kept what was typed before a reload
+        var photo = form.querySelector('img');
+        function read() { details.readPhoto(form, photo); }
+        if (photo.complete && photo.naturalWidth) read();
+        else photo.addEventListener('load', read);
+
         form.addEventListener('submit', function (event) {
             event.preventDefault();
             if (button.disabled) return;

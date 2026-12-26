@@ -202,7 +202,10 @@ folder it will use.
 **Accounts sheet.** Photos can be uploaded without any details, and without signing
 in to Zoho. "Add to sheet" (`/expenses/<CHECKIN_KEY>/to-sheet`) then lists every bill
 that isn't in the sheet yet, from any day, to fill in its amount, purpose, bill
-number, date and remarks. They can also be typed while uploading. They go into the next free row of the
+number, date and remarks. They can also be typed while uploading. The amount and bill
+number are read off the photo and shown in yellow for staff to check; what isn't clear is
+left empty. This runs in the browser with Tesseract (free, about 7 MB fetched once; the
+photo isn't sent anywhere for it) and suits printed bills, not handwriting. The rows go into the next free row of the
 month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the person
 signed in to Zoho on the page. A note on the row's date holds the expense ID,
 which is the photo's file name in Mega (`EXP-20261226-01`). Once the row is added,
@@ -224,7 +227,8 @@ link to each photo. Rows typed straight into the sheet are included, without a p
 
 The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/expense-month.js`,
 `lib/books-login.js`, `public/js/expenses.js`, `public/js/expense-details.js`,
-`public/js/expenses-to-sheet.js` and `public/js/bill-edges.js` (finds the bill in the photo).
+`public/js/expenses-to-sheet.js`, `public/js/bill-edges.js` (finds the bill in the photo)
+and `public/js/bill-reader.js` (reads it).
 
 ## Deployment
 
