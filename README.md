@@ -121,10 +121,13 @@ check-in page (signing in on either covers both). It lists every occupied room
 from the bookings sheet, plus guests checking out today, and staff add items
 from the menu for each day of the stay. A guest with several rooms gets one bill.
 
-- **Where bills are kept:** the `foodbill` folder in Mega, own or shared (set
-  `MEGA_BILLS_FOLDER` for another name). If there is none, it's made inside
-  `pearwoods IDs`, so everyone who can see the check-in photos shares the same
-  bills. Each bill is `checkin date-room-name.json` with its latest PDF beside it.
+- **Where bills are kept:** the `foodbill` folder in Mega next to
+  `pearwoods IDs`, own or shared (set `MEGA_BILLS_FOLDER` for another name). The
+  page never makes this folder: share it, with full access, with every Mega
+  account staff use. Without it the page shows a message and saves nothing.
+  Bills still in an older `pearwoods IDs/foodbill` are shown too, and move when
+  they are next saved. Each bill is `checkin date-room-name.json` with its
+  latest PDF beside it.
 - **Prices** come from `data/dinner-menu.json` and are fixed on the bill when
   the item is added.
 - **Prepare bill / Prepare GST bill** makes the PDF: items under each date and

@@ -48,6 +48,7 @@
             <% } %>
         </form>
         <% } %>
+        <% if (noFolder) { %><div class="alert alert-danger"><%= noFolder %></div><% } %>
         <% if (sheetError) { %><div class="alert alert-danger">Couldn't read the bookings sheet, so only bills already started are shown: <%= sheetError %></div><% } %>
         <% if (unreadable.length) { %><div class="alert alert-warning">Couldn't open in Mega: <%= unreadable.join(', ') %>.</div><% } %>
         <% if (!cards.length && !sheetError) { %><div class="checkin-empty">No occupied rooms in the bookings sheet today.</div><% } %>
