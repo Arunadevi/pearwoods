@@ -181,6 +181,51 @@ without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
 `lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js`,
 `lib/books.js` and `lib/books-login.js`.
 
+## Expenses page (staff only)
+
+A hidden page at `/expenses/<CHECKIN_KEY>`, with the same Mega sign-in as the
+other two, for uploading the day's bills. Each photo is trimmed to the edges of
+the bill and compressed (about 200 KB, 2000 px) in the browser, then shown as a
+preview; **Adjust trim** changes the edges by hand. A photo of several bills is
+split, and each bill gets its own preview, details, file and sheet row. **Another
+bill in this photo** adds one that wasn't found, such as bills that touch. The
+upload button works once every preview is ready.
+
+Bills are saved as `Dec/EXP-20261226-01.jpg`, numbered through the day
+(India time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or
+shared. A new month's folder is made with its first bill
+(set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
+folder, the first upload makes one in the account's own files, so share the
+folder, with full access, with every Mega account staff use. The page says which
+folder it will use.
+
+**Accounts sheet.** Photos can be uploaded without any details, and without signing
+in to Zoho. "Add to sheet" (`/expenses/<CHECKIN_KEY>/to-sheet`) then lists every bill
+that isn't in the sheet yet, from any day, to fill in its amount, purpose, bill
+number, date and remarks. They can also be typed while uploading. They go into the next free row of the
+month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the person
+signed in to Zoho on the page. A note on the row's date holds the expense ID,
+which is the photo's file name in Mega (`EXP-20261226-01`). Once the row is added,
+the photo is renamed `EXP-20261226-01-sheeted.jpg`, which takes it off the list;
+the account needs full access to the folder for that. Trying again after a failure
+doesn't add a second photo or row.
+
+**By month.** "See expenses by month" (`/expenses/<CHECKIN_KEY>/month`) shows a
+month's tab grouped by purpose, with a total for each purpose and the month, and a
+link to each photo. Rows typed straight into the sheet are included, without a photo.
+
+- Zoho sign-in needs `ZOHO_LOGIN_CLIENT_ID` and `ZOHO_LOGIN_CLIENT_SECRET`, as under
+  "Entries under each person's name" above. One sign-in covers this page and the
+  food bill page. Without them, bills are only saved in Mega.
+- Share the sheet, with edit access, with each person's Zoho account.
+- `data/expenses-sheet.json` holds the purposes (keep them the same as the sheet's
+  dropdown) and the sheet's ID for each April-March year. Add the new sheet there
+  every April: the ID is the part of its address after `/open/`.
+
+The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/expense-month.js`,
+`lib/books-login.js`, `public/js/expenses.js`, `public/js/expense-details.js`,
+`public/js/expenses-to-sheet.js` and `public/js/bill-edges.js` (finds the bill in the photo).
+
 ## Deployment
 
 The site runs as a web service on [Render](https://render.com):

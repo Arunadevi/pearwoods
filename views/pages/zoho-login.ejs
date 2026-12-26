@@ -7,7 +7,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="referrer" content="no-referrer">
     <% if (!error) { %><meta http-equiv="refresh" content="0; url=<%= back %>"><% } %>
-    <title>Zoho Books sign-in | Pearwoods</title>
+    <title>Zoho sign-in | Pearwoods</title>
     <link href="/img/favicon.ico" rel="icon">
     <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
     <link href="/stylesheets/refresh.css" rel="stylesheet">
@@ -16,8 +16,8 @@
 
 <body class="checkin-page">
     <main class="checkin-list">
-        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } else { %><p>Signed in to Zoho Books.</p><% } %>
-        <a class="btn btn-primary" href="<%= back %>">Back to food bills</a>
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } else { %><p>Signed in to Zoho.</p><% } %>
+        <a class="btn btn-primary" href="<%= back %>">Back to <%= pageName %></a>
     </main>
 </body>
 

@@ -1,0 +1,18 @@
+<label>Amount (₹)
+    <input name="amount" type="text" inputmode="decimal" autocomplete="off" class="form-control">
+</label>
+<label>Purpose
+    <select name="purpose" class="form-control">
+        <option value="">Choose…</option>
+        <% purposes.forEach(function (p) { %><option><%= p %></option><% }); %>
+    </select>
+</label>
+<label>Bill number
+    <input name="billNumber" type="text" autocomplete="off" maxlength="60" placeholder="-" class="form-control">
+</label>
+<label>Date
+    <input name="date" type="date" value="<%= date %>" max="<%= today %>" class="form-control">
+</label>
+<label class="exp-wide">Remarks
+    <input name="remarks" type="text" autocomplete="off" maxlength="200" class="form-control">
+</label>

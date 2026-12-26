@@ -1,0 +1,126 @@
+/* Secret expenses page (views/pages/expenses.ejs); shares checkin.css */
+
+.exp-pick { display: flex; gap: 10px; margin-bottom: 14px; }
+.exp-pick .btn { position: relative; flex: 1; padding: 12px; border-radius: 12px; font-weight: 600; }
+.exp-pick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.exp-pick .btn:focus-within { outline: 2px solid var(--pw-green-dark); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .exp-camera { display: none; } } /* computers have no camera picker */
+
+.exp-zoho { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
+.exp-zoho .btn-link { padding: 0; }
+
+.exp-bill {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin-bottom: 12px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    padding: 12px;
+}
+.exp-photo { flex: 1 1 130px; max-width: 240px; }
+.exp-details { flex: 2 1 160px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-content: start; }
+.exp-details label { margin: 0; font-size: 13px; font-weight: 600; min-width: 0; }
+.exp-details .form-control { margin-top: 2px; width: 100%; font-size: 16px; font-weight: 400; } /* smaller text makes iPhones zoom in */
+.exp-details .exp-wide { grid-column: 1 / -1; }
+.exp-bill .checkin-status { flex-basis: 100%; }
+.exp-preview {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 220px;
+    border-radius: 8px;
+    background: #e9e8e1;
+    overflow: hidden;
+}
+.exp-preview a { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.exp-preview img { max-width: 100%; max-height: 100%; }
+.exp-bill.working .exp-preview { opacity: 0.4; }
+.exp-bill.saved { background: #eef3e0; }
+.exp-bill.saved .checkin-status { color: var(--pw-green-dark); font-weight: 600; overflow-wrap: anywhere; }
+.exp-actions { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.exp-actions .btn { padding: 8px 0 2px; font-size: 13px; }
+
+.exp-send {
+    position: sticky;
+    bottom: 0;
+    margin: 14px -16px 0;
+    padding: 12px 16px;
+    background: var(--pw-paper);
+    text-align: center;
+}
+.exp-send .btn { width: 100%; padding-top: 12px; padding-bottom: 12px; font-size: 16px; }
+
+.exp-editor {
+    width: 100%;
+    max-width: 720px;
+    max-height: 100%;
+    margin: auto;
+    padding: 14px;
+    border: 0;
+    border-radius: 14px;
+    text-align: center;
+}
+.exp-editor::backdrop { background: rgba(0, 0, 0, 0.7); }
+.exp-stage {
+    position: relative;
+    display: inline-block;
+    margin: 8px 14px;
+    overflow: hidden;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+.exp-stage canvas { display: block; max-width: 100%; max-height: calc(100vh - 190px); max-height: calc(100dvh - 190px); }
+.exp-crop {
+    position: absolute;
+    border: 2px solid var(--pw-green);
+    box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.55);
+    cursor: move;
+    touch-action: none;
+}
+.exp-handle { position: absolute; width: 40px; height: 40px; padding: 0; border: 0; background: none; touch-action: none; }
+.exp-handle::after {
+    content: "";
+    position: absolute;
+    inset: 11px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: var(--pw-green-dark);
+}
+.exp-nw, .exp-n, .exp-ne { top: -20px; }
+.exp-sw, .exp-s, .exp-se { bottom: -20px; }
+.exp-nw, .exp-w, .exp-sw { left: -20px; }
+.exp-ne, .exp-e, .exp-se { right: -20px; }
+.exp-n, .exp-s { left: calc(50% - 20px); cursor: ns-resize; }
+.exp-e, .exp-w { top: calc(50% - 20px); cursor: ew-resize; }
+.exp-nw, .exp-se { cursor: nwse-resize; }
+.exp-ne, .exp-sw { cursor: nesw-resize; }
+.exp-editor-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 8px; }
+
+/* Bills still to go in the sheet */
+.exp-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; background: #fff; border-radius: 12px; }
+.exp-waiting[hidden] { display: none; }
+.exp-hint, .exp-id { margin: 0; color: #6b706b; font-size: 13px; }
+
+/* Monthly view (views/pages/expenses-month.ejs) */
+.exp-month-link { margin: 0 0 14px; }
+.exp-month-pick { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+.exp-month-pick label { margin: 0; }
+.exp-month-pick .form-control { flex: 1; height: 44px; font-size: 16px; }
+.exp-total { display: flex; align-items: baseline; justify-content: space-between; margin: 0 16px 12px; }
+.exp-total strong { font-size: 26px; }
+.exp-group { margin-bottom: 12px; background: #fff; border-radius: 14px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06); }
+.exp-group summary { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; font-size: 16px; cursor: pointer; list-style: none; }
+.exp-group summary::-webkit-details-marker { display: none; }
+.exp-purpose { font-weight: 700; }
+.exp-purpose::before { content: "▸"; display: inline-block; width: 18px; color: var(--pw-green-dark); }
+.exp-group[open] .exp-purpose::before { content: "▾"; }
+.exp-purpose small { margin-left: 4px; color: #6b706b; font-weight: 400; }
+.exp-group ul { margin: 0; padding: 0 16px 6px; list-style: none; }
+.exp-group li { display: flex; gap: 12px; padding: 8px 0; border-top: 1px solid #eeede6; }
+.exp-date { flex: none; width: 52px; color: #6b706b; }
+.exp-what { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.exp-what a, .exp-what small { display: block; font-size: 13px; }
+.exp-amount { flex: none; font-variant-numeric: tabular-nums; }

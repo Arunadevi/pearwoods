@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Expenses | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+    <link href="/stylesheets/expenses.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <header class="checkin-header">
+        <img src="/img/logo.png" alt="" class="checkin-logo">
+        <div>
+            <h1>Expenses</h1>
+            <p><%= label %></p>
+        </div>
+        <% if (view === 'upload') { %>
+        <form method="post" action="<%= base %>/logout" class="checkin-signout">
+            <span><%= email %></span>
+            <button type="submit" class="btn btn-link">Sign out</button>
+        </form>
+        <% } %>
+    </header>
+
+    <% if (view === 'login') { %>
+    <%- include('../partials/staff-login', { purpose: 'expense bills' }) %>
+    <% } else { %>
+
+    <main class="checkin-list" id="expenses" data-upload-url="<%= base %>/upload" data-sheet-url="<%= base %>/sheet">
+        <% if (!place) { %>
+        <div class="alert alert-danger">Couldn't read the folders in Mega. Reload the page to try again.</div>
+        <% } else if (place.path) { %>
+        <p class="checkin-mega-report">Mega: <%= place.path %><%= place.shared ? ' (shared with this account)' : '' %></p>
+        <% } else { %>
+        <div class="alert alert-warning exp-no-folder">This Mega account has no "<%= folderName %>" folder yet, so the first upload will make one. If someone else already has it, ask them to share it with this account first, then reload this page.</div>
+        <% } %>
+
+        <% if (sheetOn) { %>
+        <form method="post" action="<%= base %>/zoho/<%= zohoUser ? 'logout' : 'login' %>" class="exp-zoho">
+            <% if (zohoUser) { %>
+            <span>Zoho: <strong><%= zohoUser.name || 'signed in' %></strong></span>
+            <button type="submit" class="btn btn-link">Sign out of Zoho</button>
+            <% } else { %>
+            <span>You can upload bills now. To add them to the accounts sheet, sign in to Zoho; they are entered under your name.</span>
+            <button type="submit" class="btn btn-primary">Sign in to Zoho</button>
+            <% } %>
+        </form>
+        <% } else { %>
+        <div class="alert alert-warning exp-no-sheet">Zoho sign-in isn't set up on the website yet, so bills are saved in Mega but not entered in the accounts sheet.</div>
+        <% } %>
+
+        <% if (sheetOn) { %>
+        <p class="exp-waiting" data-count="<%= waiting %>"<%= waiting ? '' : ' hidden' %>>
+            <span><%= waiting === 1 ? '1 bill is' : `${waiting} bills are` %> not in the sheet yet.</span>
+            <% if (zohoUser) { %><a href="<%= base %>/to-sheet" class="btn btn-default">Add to sheet</a><% } %>
+        </p>
+        <% } %>
+        <% if (zohoUser) { %><p class="exp-month-link"><a href="<%= base %>/month">See expenses by month</a></p><% } %>
+
+        <div class="exp-pick">
+            <label class="btn btn-default exp-camera">Take photo
+                <input type="file" accept="image/*" capture="environment">
+            </label>
+            <label class="btn btn-default">Choose photos
+                <input type="file" accept="image/*" multiple>
+            </label>
+        </div>
+
+        <div id="exp-bills" class="exp-bills"></div>
+
+        <div class="exp-send">
+            <button type="button" id="exp-upload" class="btn btn-primary" disabled>Upload</button>
+            <p id="exp-status" class="checkin-status" role="status">Add photos of today's bills. You'll see each one before it is uploaded.</p>
+        </div>
+    </main>
+
+    <template id="exp-bill">
+        <section class="exp-bill">
+            <div class="exp-photo">
+                <div class="exp-preview"></div>
+                <div class="exp-actions">
+                    <button type="button" class="btn btn-link exp-adjust" disabled>Adjust trim</button>
+                    <button type="button" class="btn btn-link exp-remove">Remove</button>
+                    <button type="button" class="btn btn-link exp-another" disabled>Another bill in this photo</button>
+                </div>
+            </div>
+            <% if (zohoUser) { %>
+            <div class="exp-details">
+                <p class="exp-wide exp-hint">Fill this in now, or leave it empty and add the bill to the sheet later.</p>
+                <%- include('../partials/expense-fields', { date: today }) %>
+            </div>
+            <% } %>
+            <p class="checkin-status" role="status"></p>
+        </section>
+    </template>
+
+    <dialog id="exp-editor" class="exp-editor" aria-label="Adjust trim">
+        <p>Drag the edges to fit the bill.</p>
+        <div class="exp-stage">
+            <div class="exp-crop">
+                <% [['nw', 'Top left'], ['n', 'Top'], ['ne', 'Top right'], ['e', 'Right'], ['se', 'Bottom right'], ['s', 'Bottom'], ['sw', 'Bottom left'], ['w', 'Left']].forEach(function (h) { %>
+                <button type="button" class="exp-handle exp-<%= h[0] %>" data-edges="<%= h[0] %>" aria-label="<%= h[1] %> edge"></button>
+                <% }); %>
+            </div>
+        </div>
+        <div class="exp-editor-actions">
+            <button type="button" class="btn btn-link" id="exp-cancel">Cancel</button>
+            <button type="button" class="btn btn-default" id="exp-whole">Whole photo</button>
+            <button type="button" class="btn btn-primary" id="exp-done">Done</button>
+        </div>
+    </dialog>
+
+    <script src="/vendor/browser-image-compression/browser-image-compression.js"></script>
+    <script src="/js/bill-edges.js"></script>
+    <script src="/js/expense-details.js"></script>
+    <script src="/js/expenses.js"></script>
+    <% } %>
+</body>
+
+</html>
