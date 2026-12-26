@@ -56,6 +56,8 @@
         <div class="alert alert-warning exp-no-sheet">Zoho sign-in isn't set up on the website yet, so bills are saved in Mega but not entered in the accounts sheet.</div>
         <% } %>
 
+        <% if (zohoUser) { %><p class="exp-month-link"><a href="<%= base %>/month">See expenses by month</a></p><% } %>
+
         <% if (!sheetOn || zohoUser) { %>
         <div class="exp-pick">
             <label class="btn btn-default exp-camera">Take photo

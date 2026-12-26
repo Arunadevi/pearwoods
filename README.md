@@ -206,6 +206,10 @@ signed in to Zoho on the page. A note on the row's date holds the expense ID,
 which is the photo's file name in Mega (`EXP-20261226-01`). If only the sheet fails, "Upload" tries it again
 without saving the photo twice.
 
+**By month.** "See expenses by month" (`/expenses/<CHECKIN_KEY>/month`) shows a
+month's tab grouped by purpose, with a total for each purpose and the month, and a
+link to each photo. Rows typed straight into the sheet are included, without a photo.
+
 - Zoho sign-in needs `ZOHO_LOGIN_CLIENT_ID` and `ZOHO_LOGIN_CLIENT_SECRET`, as under
   "Entries under each person's name" above. One sign-in covers this page and the
   food bill page. Without them, bills are only saved in Mega.
@@ -214,7 +218,8 @@ without saving the photo twice.
   dropdown) and the sheet's ID for each April-March year. Add the new sheet there
   every April: the ID is the part of its address after `/open/`.
 
-The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/books-login.js`,
+The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/expense-month.js`,
+`lib/books-login.js`,
 `public/js/expenses.js` and `public/js/bill-edges.js` (finds the bill in the photo).
 
 ## Deployment

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="referrer" content="no-referrer">
+    <title>Expenses by month | Pearwoods</title>
+    <link href="/img/favicon.ico" rel="icon">
+    <link href="/stylesheets/bootstrap.min.css" rel="stylesheet">
+    <link href="/stylesheets/refresh.css" rel="stylesheet">
+    <link href="/stylesheets/checkin.css" rel="stylesheet">
+    <link href="/stylesheets/expenses.css" rel="stylesheet">
+</head>
+
+<body class="checkin-page">
+    <header class="checkin-header">
+        <img src="/img/logo.png" alt="" class="checkin-logo">
+        <div>
+            <h1>Expenses by month</h1>
+            <p><a href="<%= base %>/">Back to upload</a></p>
+        </div>
+    </header>
+
+    <main class="checkin-list">
+        <form method="get" class="exp-month-pick">
+            <label for="month">Month</label>
+            <select id="month" name="month" class="form-control" onchange="this.form.submit()">
+                <% months.forEach(function (m) { %><option value="<%= m %>"<%= m === month ? ' selected' : '' %>><%= monthText(m) %></option><% }); %>
+            </select>
+            <noscript><button type="submit" class="btn btn-default">Show</button></noscript>
+        </form>
+
+        <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+        <% } else { %>
+        <% if (photosError) { %><div class="alert alert-warning"><%= photosError %></div><% } %>
+        <div class="exp-total">
+            <span><%= report.count %> bill<%= report.count === 1 ? '' : 's' %></span>
+            <strong><%= rupees(report.total) %></strong>
+        </div>
+
+        <% if (!report.count) { %><div class="checkin-empty">No bills in "<%= report.tab %>" yet.</div><% } %>
+
+        <% report.groups.forEach(function (group) { %>
+        <details class="exp-group" open>
+            <summary>
+                <span class="exp-purpose"><%= group.purpose %> <small><%= group.bills.length %></small></span>
+                <strong><%= rupees(group.total) %></strong>
+            </summary>
+            <ul>
+                <% group.bills.forEach(function (bill) { %>
+                <li>
+                    <span class="exp-date"><%= bill.date %></span>
+                    <span class="exp-what">
+                        <%= [bill.billNumber, bill.remarks].filter(Boolean).join(' · ') %>
+                        <% if (bill.id && photos.has(bill.id)) { %>
+                        <a href="<%= base %>/photo/<%= bill.id %>" target="_blank" rel="noopener">View bill <%= bill.id %></a>
+                        <% } else if (bill.id) { %><small><%= bill.id %>, photo not found</small><% } %>
+                    </span>
+                    <span class="exp-amount"><%= rupees(bill.amount) %></span>
+                </li>
+                <% }); %>
+            </ul>
+        </details>
+        <% }); %>
+        <% } %>
+    </main>
+</body>
+
+</html>
