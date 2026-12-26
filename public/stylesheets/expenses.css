@@ -50,6 +50,8 @@
     background: var(--pw-paper);
     text-align: center;
 }
+.exp-next { margin-top: 10px; }
+.exp-next[hidden] { display: none; }
 .exp-send .btn { width: 100%; padding-top: 12px; padding-bottom: 12px; font-size: 16px; }
 
 .exp-editor {
@@ -102,6 +104,9 @@
 /* Bills still to go in the sheet */
 .exp-waiting { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 14px; padding: 10px 14px; background: #fff; border-radius: 12px; }
 .exp-waiting[hidden] { display: none; }
+.exp-stray p { margin: 0 0 8px; }
+.exp-hint:empty { display: none; }
+.exp-details .exp-read { background: #fff8df; border-color: #d9b64a; } /* read off the photo, to be checked */
 .exp-hint, .exp-id { margin: 0; color: #6b706b; font-size: 13px; }
 
 /* Monthly view (views/pages/expenses-month.ejs) */

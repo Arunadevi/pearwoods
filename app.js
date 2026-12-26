@@ -17,6 +17,11 @@ app.use('/thumbs', thumbnailHandler());
 // Browser-side photo compression for the check-in and expenses pages.
 app.use('/vendor/browser-image-compression', express.static(
     path.join(__dirname, 'node_modules/browser-image-compression/dist')));
+// Reads the amount and bill number off expense bills in the browser; see public/js/bill-reader.js.
+const READER_FILES = { maxAge: '7d' };
+app.use('/vendor/tesseract/core', express.static(path.join(__dirname, 'node_modules/tesseract.js-core'), READER_FILES));
+app.use('/vendor/tesseract/eng', express.static(path.join(__dirname, 'node_modules/@tesseract.js-data/eng/4.0.0_best_int'), READER_FILES));
+app.use('/vendor/tesseract', express.static(path.join(__dirname, 'node_modules/tesseract.js/dist'), READER_FILES));
 // views is directory for all template files
 app.set('views', __dirname + '/views');
 app.set('view engine', 'ejs');
