@@ -224,7 +224,7 @@
         var data = new FormData();
         data.append('id', bill.id);
         bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { data.append(input.name, input.value); });
-        if (bill.photo) data.append('saved', '1'); // only the sheet is left
+        if (bill.photo) data.append('saved', bill.photo.id); // only the sheet is left
         else data.append('photo', bill.small, 'bill.jpg');
         setStatus(status, 'Uploading…');
         return fetch(page.dataset.uploadUrl, { method: 'POST', body: data })
@@ -234,7 +234,7 @@
                     if (!res.ok) throw new Error(body.error || 'Upload failed. Please try again.');
                     if (body.photo) bill.photo = body.photo;
                     var where = bill.photo.folder + '/' + bill.photo.name;
-                    if (body.sheetError) throw new Error('Photo saved as ' + where + ', but the sheet isn\'t filled in: ' + body.sheetError);
+                    if (body.sheetError) throw new Error('Photo saved as ' + where + ', but the sheet isn\'t finished: ' + body.sheetError);
                     bills = bills.filter(function (b) { return b !== bill; });
                     bill.el.classList.add('saved');
                     bill.el.querySelector('.exp-actions').remove();

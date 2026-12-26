@@ -191,7 +191,7 @@ split, and each bill gets its own preview, details, file and sheet row. **Anothe
 bill in this photo** adds one that wasn't found, such as bills that touch. The
 upload button works once every preview is ready.
 
-Bills are saved as `Dec/2026-12-26-bill-1.jpg`, numbered through the day
+Bills are saved as `Dec/EXP-20261226-01.jpg`, numbered through the day
 (India time), in the `expenses` folder in Mega next to `pearwoods IDs`, own or
 shared. A new month's folder is made with its first bill
 (set `MEGA_EXPENSES_FOLDER` for another name). If the account can't see that
@@ -202,7 +202,8 @@ folder it will use.
 **Accounts sheet.** Staff also type each bill's amount, purpose, bill number, date
 and remarks. Once the photo is saved, these go into the next free row of the
 month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the person
-signed in to Zoho on the page. If only the sheet fails, "Upload" tries it again
+signed in to Zoho on the page. A note on the row's date holds the expense ID,
+which is the photo's file name in Mega (`EXP-20261226-01`). If only the sheet fails, "Upload" tries it again
 without saving the photo twice.
 
 - Zoho sign-in needs `ZOHO_LOGIN_CLIENT_ID` and `ZOHO_LOGIN_CLIENT_SECRET`, as under
