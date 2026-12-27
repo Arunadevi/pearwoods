@@ -42,6 +42,8 @@ async function build() {
         `/bookings/* ${STAFF_ORIGIN}/bookings/:splat 302`,
         `/foodbill/* ${STAFF_ORIGIN}/foodbill/:splat 302`,
         `/expenses/* ${STAFF_ORIGIN}/expenses/:splat 302`,
+        `/bill/* ${STAFF_ORIGIN}/bill/:splat 302`, // bill links guests already have
+        `/zoho-login/* ${STAFF_ORIGIN}/zoho-login/:splat 302`,
         '',
     ].join('\n'));
     console.log(`Built ${path.relative(ROOT, DIST)}/`);

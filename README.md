@@ -249,7 +249,8 @@ with ready-made thumbnails. Cloudflare Pages settings:
 - Build command: `npm run build:static`
 - Build output directory: `dist`
 
-The staff pages (`/checkin/...`, `/bookings/...` and `/foodbill/...`) need the server and stay on
+The staff pages (`/checkin/...`, `/bookings/...`, `/foodbill/...` and `/expenses/...`) and
+guests' bill links (`/bill/...`) need the server and stay on
 Render. On Cloudflare, those addresses forward to
 `https://pearwoods-ws.onrender.com`, so keep the Render service running. If its
 address changes, set `STAFF_ORIGIN` in the Cloudflare Pages build variables.
