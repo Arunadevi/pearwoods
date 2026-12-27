@@ -124,6 +124,7 @@
         link.target = '_blank';
         img.src = bill.url;
         img.alt = 'Preview of the trimmed bill';
+        img.addEventListener('load', function () { details.readPhoto(bill.el, img); });
         link.appendChild(img);
         holder.replaceChildren(link);
     }
@@ -221,7 +222,9 @@
     function upload(bill) {
         var data = new FormData();
         data.append('id', bill.id);
-        bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { data.append(input.name, input.value); });
+        if (hasDetails(bill)) { // otherwise only the photo is saved, whatever was read off it
+            bill.el.querySelectorAll('.exp-details [name]').forEach(function (input) { data.append(input.name, input.value); });
+        }
         data.append('photo', bill.small, 'bill.jpg');
         return fetch(page.dataset.uploadUrl, { method: 'POST', body: data })
             .catch(function () { throw new Error('No connection. Please try again.'); })
@@ -256,6 +259,7 @@
         var count = Math.max(0, Number(waiting.dataset.count) + change);
         waiting.dataset.count = count;
         waiting.hidden = !count;
+        page.querySelector('.exp-next').hidden = !count; // the same step again, below Upload
         waiting.querySelector('span').textContent = (count === 1 ? '1 bill is' : count + ' bills are') + ' not in the sheet yet.';
     }
 
@@ -293,6 +297,8 @@
             if (failed) setStatus(pageStatus, saved + ' of ' + batch.length + ' saved. Tap Upload to try the rest again.', true);
             else setStatus(pageStatus, (saved === 1 ? 'The bill is' : 'All ' + saved + ' bills are') + ' saved.');
             refresh();
+            var next = page.querySelector('.exp-next');
+            if (next && !next.hidden) next.scrollIntoView({ block: 'end', behavior: 'smooth' });
         });
     });
 
