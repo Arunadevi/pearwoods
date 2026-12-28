@@ -75,15 +75,8 @@
             });
     });
 
-    list.addEventListener('submit', function (event) {
-        var form = event.target;
-        if (!form.classList.contains('checkin-upload')) return;
-        event.preventDefault();
-
-        var card = form.closest('.checkin-card');
-        var input = form.querySelector('input[type=file]');
-        var button = form.querySelector('button');
-        var file = input.files[0];
+    // Compress the photo, save it to Mega for this card's guest, show the thumbnail.
+    function sendPhoto(card, file, button, form) {
         if (!file) return setStatus(card, 'Choose a photo first.', true);
         if (!/^image\//.test(file.type)) return setStatus(card, 'Please choose a photo.', true);
 
@@ -93,13 +86,14 @@
             onProgress: function (p) { setStatus(card, 'Compressing… ' + p + '%'); }
         });
 
-        imageCompression(file, options)
+        return imageCompression(file, options)
             .then(function (small) {
                 setStatus(card, 'Uploading ' + Math.round(small.size / 1024) + ' KB…');
                 var data = new FormData();
                 data.append('date', list.dataset.date);
                 data.append('room', card.dataset.room);
                 data.append('guest', card.dataset.guest);
+                if (card.dataset.walkin) data.append('walkin', '1');
                 data.append('photo', small, small.name || file.name);
                 return fetch(list.dataset.uploadUrl, { method: 'POST', body: data });
             })
@@ -113,10 +107,57 @@
                 addThumb(card, saved.thumbData || saved.thumb, saved.name, saved.id);
                 setStatus(card, 'Saved to Mega as ' + saved.name);
                 form.reset();
+                return saved;
             })
             .catch(function (err) {
                 setStatus(card, err.message || 'Upload failed. Please try again.', true);
+                throw err;
             })
-            .then(function () { button.disabled = false; });
+            .finally(function () { button.disabled = false; });
+    }
+
+    // A card for a walk-in, from the template, with the same uploader.
+    function walkinCard(name, rooms) {
+        var template = document.getElementById('checkin-card-template');
+        var card = template.content.firstElementChild.cloneNode(true);
+        card.dataset.guest = name;
+        card.dataset.room = rooms.join('-');
+        card.querySelector('.checkin-room span').textContent = rooms.length > 1 ? 'Rooms' : 'Room';
+        card.querySelector('.checkin-room strong').textContent = rooms.join(', ');
+        card.querySelector('h2').textContent = name;
+        return card;
+    }
+
+    list.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (form.classList.contains('checkin-walkin')) {
+            event.preventDefault();
+            var name = form.elements.guest.value.trim();
+            var rooms = Array.prototype.filter.call(form.querySelectorAll('input[name=room]'), function (box) { return box.checked; })
+                .map(function (box) { return box.value; })
+                .sort(function (a, b) { return a - b; });
+            if (!/[A-Za-z]/.test(name)) return setStatus(form, 'Enter the guest\'s name in English letters.', true);
+            if (!rooms.length) return setStatus(form, 'Pick the guest\'s room.', true);
+            var file = form.querySelector('input[type=file]').files[0];
+            if (!file) return setStatus(form, 'Choose a photo of their ID.', true);
+            if (!/^image\//.test(file.type)) return setStatus(form, 'Please choose a photo.', true);
+            // Show the guest's card straight away, with progress on it.
+            var card = walkinCard(name, rooms);
+            list.insertBefore(card, form);
+            setStatus(form, '');
+            sendPhoto(card, file, form.querySelector('button[type=submit]'), form).then(function () {
+                setStatus(card, 'Saved. Upload more IDs for this guest here.');
+            }, function (err) {
+                card.remove();
+                setStatus(form, err.message || 'Upload failed. Please try again.', true);
+            });
+            return;
+        }
+        if (!form.classList.contains('checkin-upload')) return;
+        event.preventDefault();
+
+        var card = form.closest('.checkin-card');
+        var sent = sendPhoto(card, form.querySelector('input[type=file]').files[0], form.querySelector('button'), form);
+        if (sent) sent.catch(function () { /* shown on the card */ });
     });
 })();

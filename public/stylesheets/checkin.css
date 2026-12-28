@@ -172,6 +172,26 @@
     color: var(--pw-green-dark);
     font-weight: 600;
 }
+/* "Walk-in guest not in the sheet?" form at the end of the list */
+.checkin-walkin { display: block; border: 2px dashed #d7dccb; box-shadow: none; }
+.checkin-walkin h2 { margin: 0 0 2px; font-size: 18px; text-align: left; text-transform: none; letter-spacing: 0; }
+.checkin-walkin h2::after { display: none; }
+.checkin-walkin .checkin-hint { margin: 0 0 10px; font-size: 13px; color: #6b706b; }
+.checkin-walkin > label, .checkin-walkin legend { display: block; margin: 8px 0 4px; font-size: 14px; font-weight: 600; border: 0; }
+.checkin-walkin fieldset { margin: 0 0 12px; padding: 0; border: 0; }
+.checkin-walkin #walkin-name { height: 40px; }
+.checkin-room-picks { display: flex; flex-wrap: wrap; gap: 6px; }
+.checkin-room-picks label {
+    margin: 0;
+    padding: 6px 12px;
+    border: 1px solid #d7dccb;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.checkin-room-picks input { margin: 0 4px 0 0; vertical-align: -1px; }
+.checkin-room-picks label:has(input:checked) { background: var(--pw-green); border-color: var(--pw-green); color: #fff; }
+
 .checkin-mega-report { font-size: 12px; color: #8a8f8a; margin: 0 0 10px; }
 .checkin-code-link { margin: 10px 0 0; font-size: 13px; }
 
