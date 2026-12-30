@@ -220,7 +220,9 @@ month's purchases tab (`Dec P`) of the "Accounts YY-YY" Zoho Sheet, as the perso
 signed in to Zoho on the page. A note on the row's date holds the expense ID,
 which is the photo's file name in Mega (`EXP-20261226-01`). Once the row is added,
 the photo is renamed `EXP-20261226-01-sheeted.jpg`, which takes it off the list;
-the account needs full access to the folder for that. Trying again after a failure
+an account without full access to the folder can't rename it, so the page also looks
+for expense IDs in the sheet, and marks those photos when an account that can opens
+the page. Trying again after a failure
 doesn't add a second photo or row.
 
 **By month.** "See expenses by month" (`/expenses/<CHECKIN_KEY>/month`) shows a

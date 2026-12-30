@@ -23,6 +23,9 @@
 .exp-details { flex: 2 1 160px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px 12px; align-content: start; }
 .exp-details label { margin: 0; font-size: 13px; font-weight: 600; min-width: 0; }
 .exp-details .form-control { margin-top: 2px; width: 100%; font-size: 16px; font-weight: 400; } /* smaller text makes iPhones zoom in */
+/* iPhones give date boxes a width and height of their own, past the card's edge. */
+.exp-details input[type="date"].form-control { -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%; line-height: normal; }
+.exp-details input[type="date"]::-webkit-date-and-time-value { margin: 0; text-align: left; }
 .exp-details .exp-wide { grid-column: 1 / -1; }
 .exp-bill .checkin-status { flex-basis: 100%; }
 .exp-preview {
