@@ -61,8 +61,8 @@ const STATUS = { leaving: 'Checks out today', gone: 'Not in today\'s sheet' };
     <% } %>
     <% if (card.lines.length) { %>
     <div class="fb-closing">
-        <% if (card.books) { %>
-        <select class="form-control" aria-label="How the guest paid" data-invoice="<%= card.books.number %>">
+        <% if (askPaidBy) { %>
+        <select class="form-control" aria-label="How the guest paid" data-invoice="<%= card.books ? card.books.number : '' %>">
             <option value="">Paid by…</option>
             <option value="cash">Cash</option>
             <option value="upi">UPI</option>
