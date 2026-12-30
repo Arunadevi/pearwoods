@@ -34,6 +34,21 @@ const OUTCOMES = {
         <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
         <% if (notice) { %><div class="alert alert-warning"><%= notice %></div><% } %>
 
+        <% if (newSheets) { const b = newSheets.bookings, a = newSheets.accounts; %>
+        <section class="checkin-card checkin-login new-sheets">
+            <h2>Create the new sheet<%= a && b ? 's' : '' %> for April <%= newSheets.year %></h2>
+            <ul>
+                <% if (b) { %>
+                <li><strong><%= b.name %></strong>: copy <%= b.copyFrom %> in the <a href="<%= b.folderUrl %>" target="_blank" rel="noopener">same WorkDrive folder</a>, use exactly this name, clear the old bookings, and name the tabs <%= b.firstTab %> to <%= b.lastTab %>. Until it exists, a mail for a stay from April stops Check mails from working.</li>
+                <% } %>
+                <% if (a) { %>
+                <li><strong><%= a.name %></strong>: copy <% if (a.copyUrl) { %><a href="<%= a.copyUrl %>" target="_blank" rel="noopener"><%= a.copyFrom %></a><% } else { %><%= a.copyFrom %><% } %>, clear the old entries, keep the tab names (Apr P, Apr S and so on), and give staff edit access.</li>
+                <% } %>
+            </ul>
+            <p>Then send <%= a && b ? 'the links of both sheets' : 'its link' %> to Claude, so <%= a && b ? 'they' : 'it' %> can be connected.</p>
+        </section>
+        <% } %>
+
         <% if (view === 'home') { %>
         <form method="post" action="<%= base %>/check" class="checkin-card checkin-login axis-busy">
             <h2>Check the Axis booking mails</h2>

@@ -212,6 +212,11 @@
 }
 
 /* Secret Axis bookings page (views/pages/axis-bookings.ejs) */
+.new-sheets { background: #fff8ec; border-left: 5px solid #e0a030; }
+.new-sheets ul { margin: 0 0 10px; padding-left: 18px; }
+.new-sheets li { margin-bottom: 8px; }
+.new-sheets a { text-decoration: underline; }
+.new-sheets p { margin: 0; }
 .checkin-login .axis-last { margin: 14px 0 0; font-size: 13px; }
 .axis-result p { margin: 6px 0 0; }
 .axis-result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
