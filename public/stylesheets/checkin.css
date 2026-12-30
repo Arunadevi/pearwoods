@@ -217,7 +217,6 @@
 .new-sheets li { margin-bottom: 8px; }
 .new-sheets a { text-decoration: underline; }
 .new-sheets p { margin: 0; }
-.new-sheets-done { color: #2f6b1f; }
 .checkin-login .axis-last { margin: 14px 0 0; font-size: 13px; }
 .axis-result p { margin: 6px 0 0; }
 .axis-result-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
