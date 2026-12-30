@@ -34,6 +34,25 @@ const OUTCOMES = {
         <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
         <% if (notice) { %><div class="alert alert-warning"><%= notice %></div><% } %>
 
+        <% if (newSheets) { const b = newSheets.bookings, a = newSheets.accounts; %>
+        <section class="checkin-card checkin-login new-sheets">
+            <h2>Create the new sheets before 1 April <%= newSheets.year %></h2>
+            <ul>
+                <% if (b.done) { %>
+                <li class="new-sheets-done">✓ <strong><%= b.name %></strong> is in the bookings folder.</li>
+                <% } else { %>
+                <li><strong><%= b.name %></strong>: copy <%= b.copyFrom %> in the <a href="<%= b.folderUrl %>" target="_blank" rel="noopener">same WorkDrive folder</a>, use exactly this name, clear the old bookings, and name the tabs <%= b.firstTab %> to <%= b.lastTab %>.</li>
+                <% } %>
+                <% if (a.done) { %>
+                <li class="new-sheets-done">✓ <strong><%= a.name %></strong> is connected to the site.</li>
+                <% } else { %>
+                <li><strong><%= a.name %></strong>: copy <% if (a.copyUrl) { %><a href="<%= a.copyUrl %>" target="_blank" rel="noopener"><%= a.copyFrom %></a><% } else { %><%= a.copyFrom %><% } %>, clear the old entries, keep the tab names (Apr P, Apr S and so on), and give staff edit access.</li>
+                <% } %>
+            </ul>
+            <p>Then send the links of both sheets to Claude, so they can be connected.</p>
+        </section>
+        <% } %>
+
         <% if (view === 'home') { %>
         <form method="post" action="<%= base %>/check" class="checkin-card checkin-login axis-busy">
             <h2>Check the Axis booking mails</h2>

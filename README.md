@@ -234,6 +234,10 @@ link to each photo. Rows typed straight into the sheet are included, without a p
 - `data/expenses-sheet.json` holds the purposes (keep them the same as the sheet's
   dropdown) and the sheet's ID for each April-March year. Add the new sheet there
   every April: the ID is the part of its address after `/open/`.
+  Every March the Axis bookings page (`/bookings/<CHECKIN_KEY>`) shows a reminder
+  to create next year's bookings and accounts sheets. It goes away once the new
+  `bookingYY-YY` is in the WorkDrive folder and the new accounts sheet's ID is in
+  this file.
 
 The code is in `lib/expenses.js`, `lib/expense-sheet.js`, `lib/expense-month.js`,
 `lib/books-login.js`, `public/js/expenses.js`, `public/js/expense-details.js`,
