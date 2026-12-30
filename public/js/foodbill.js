@@ -165,18 +165,19 @@
         });
     }
 
-    // A GST bill in Zoho Books also needs how it was paid.
+    // The sales sheet and Zoho Books need how it was paid.
     function closeBill(card) {
         var paidBy = card.querySelector('.fb-closing select');
         if (paidBy && !paidBy.value) {
             paidBy.focus();
             return setStatus(card, 'Choose how the guest paid.', true);
         }
-        var question = paidBy ? 'Record invoice ' + paidBy.dataset.invoice + ' as paid in Zoho Books and delete the bill from Mega?'
+        var invoice = paidBy && paidBy.dataset.invoice;
+        var question = invoice ? 'Record invoice ' + invoice + ' as paid in Zoho Books and delete the bill from Mega?'
             : 'Close this bill and delete it from Mega?';
         if (!window.confirm(question)) return;
         save(card, 'close', { paidBy: paidBy ? paidBy.value : undefined }, 'Closing…',
-            paidBy ? 'Paid in Zoho Books. Bill deleted from Mega.' : 'Bill closed and deleted from Mega.');
+            invoice ? 'Paid in Zoho Books. Bill deleted from Mega.' : 'Bill closed and deleted from Mega.');
     }
 
     // ---- Events ----

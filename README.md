@@ -160,6 +160,14 @@ bank transfer.
   `WorkDrive.files.READ,ZohoFiles.files.READ,ZohoMail.accounts.READ,ZohoMail.messages.ALL,ZohoSheet.dataAPI.READ,ZohoSheet.dataAPI.UPDATE,ZohoBooks.settings.READ,ZohoBooks.contacts.READ,ZohoBooks.contacts.CREATE,ZohoBooks.invoices.READ,ZohoBooks.invoices.CREATE,ZohoBooks.invoices.UPDATE,ZohoBooks.invoices.DELETE,ZohoBooks.customerpayments.CREATE`
 - Zoho Books must have GST turned on, with a tax at the rate in `data/gst.json`.
 
+**Closed bills in the sales sheet.** With the Zoho sign-in below set up, "Close
+bill" also asks how the guest paid for bills without GST, and adds every closed bill
+under the last row of the month's sales tab ("Dec S") in the accounts sheet: closing
+date, bill total, Food, guest, booking source, and Cash or Online (UPI and card). A
+note on the date names the bill and any invoice. If the sheet can't be reached the bill
+stays open; closing it again doesn't add a second row. The sheet for each April-March
+year is in `data/expenses-sheet.json`, shared with the expenses page.
+
 **Entries under each person's name (optional).** Entries are normally made as the
 user whose Zoho key is on Render. To have staff sign in to Zoho themselves on the
 food bill page, so Zoho Books shows who made each invoice and payment:
@@ -173,13 +181,14 @@ food bill page, so Zoho Books shows who made each invoice and payment:
    that can view, create, edit and delete invoices, record customer payments and
    view contacts and taxes.
 
-Each phone stays signed in for 30 days, in an encrypted cookie. GST bills then need
-this sign-in; bills without GST don't, unless they replace a GST bill.
+Each phone stays signed in for 30 days, in an encrypted cookie. GST bills, and
+closing any bill, then need this sign-in. Everyone who closes bills needs edit access
+to the accounts sheet.
 
 The PDF's address (`/bill/....pdf`) holds the bill itself, encrypted, so it opens
 without signing in. Changing `CHECKIN_KEY` ends old links. The code is in
 `lib/foodbill.js`, `lib/food-bills.js`, `lib/stays.js`, `lib/bill-pdf.js`, `lib/bill-link.js`,
-`lib/books.js` and `lib/books-login.js`.
+`lib/books.js`, `lib/books-login.js` and `lib/sales-sheet.js`.
 
 ## Expenses page (staff only)
 

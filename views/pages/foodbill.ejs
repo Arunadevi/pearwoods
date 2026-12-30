@@ -37,14 +37,14 @@
         <% if (error) { %>
         <div class="alert alert-danger"><%= error %></div>
         <% } else { %>
-        <% if (booksLogin) { %>
-        <form method="post" action="<%= base %>/zoho/<%= booksUser ? 'logout' : 'login' %>" class="fb-zoho">
-            <% if (booksUser) { %>
-            <span>Zoho Books: <strong><%= booksUser.name %></strong></span>
-            <button type="submit" class="btn btn-link">Sign out of Zoho Books</button>
+        <% if (zohoLogin) { %>
+        <form method="post" action="<%= base %>/zoho/<%= zohoUser ? 'logout' : 'login' %>" class="fb-zoho">
+            <% if (zohoUser) { %>
+            <span>Zoho: <strong><%= zohoUser.name || 'signed in' %></strong></span>
+            <button type="submit" class="btn btn-link">Sign out of Zoho</button>
             <% } else { %>
-            <span>GST bills are entered in Zoho Books under your name.</span>
-            <button type="submit" class="btn btn-primary">Sign in to Zoho Books</button>
+            <span>Closed bills are entered in the sales sheet, and GST bills in Zoho Books, under your name.</span>
+            <button type="submit" class="btn btn-primary">Sign in to Zoho</button>
             <% } %>
         </form>
         <% } %>
