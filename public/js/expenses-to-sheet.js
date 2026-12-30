@@ -32,7 +32,7 @@
             sending.then(function (body) {
                 form.classList.add('saved');
                 button.remove();
-                setStatus('Bill ' + details.where(body.row) + '. Marked as ' + body.photo + '.');
+                setStatus('Bill ' + details.where(body.row) + '.' + (body.marked ? ' Marked as ' + body.photo + '.' : ''));
             }).catch(function (err) {
                 lock(false);
                 refresh();

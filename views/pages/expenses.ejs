@@ -37,7 +37,7 @@
         <% if (!place) { %>
         <div class="alert alert-danger">Couldn't read the folders in Mega. Reload the page to try again.</div>
         <% } else if (place.path) { %>
-        <p class="checkin-mega-report">Mega: <%= place.path %><%= place.shared ? ' (shared with this account)' : '' %></p>
+        <p class="checkin-mega-report">Mega: <%= place.path %><%= place.shared ? ' (shared with this account)' : '' %><% if (cannotMark) { %>. Bills in the sheet can't be marked as sheeted in Mega until this account has full access to this folder.<% } %></p>
         <% if (place.stray) { %>
         <form method="post" action="<%= base %>/collect" class="alert alert-warning exp-stray" onsubmit="this.querySelector('button').disabled = true">
             <p><%= place.stray === 1 ? '1 bill is' : `${place.stray} bills are` %> in this account's own "<%= folderName %>" folder, where no one else can see <%= place.stray === 1 ? 'it' : 'them' %>.</p>
